@@ -1,13 +1,31 @@
-#iki-voice-dialog { color:var(--text-dark,#eee); background:var(--white,#141415); border:1px solid var(--border-color,#343437); border-radius:16px; padding:20px; width:min(92vw,550px); max-height:85dvh; overflow:auto; box-sizing:border-box; }
-#iki-voice-dialog::backdrop { background:rgba(0,0,0,.72); }
-#iki-voice-dialog h2 {font-size:1.1rem;margin:0 0 10px;}
-#iki-voice-dialog p {font-size:.88rem; margin:8px 0;}
-#iki-voice-dialog textarea,#iki-voice-dialog input {box-sizing:border-box; width:100%;color:inherit;background:var(--bg-light,#0e0e0f); border:1px solid var(--border-color,#343437); border-radius:10px; padding:12px; font:inherit; margin:5px 0;}
-#iki-voice-dialog textarea {min-height:150px;resize:vertical;}
-#iki-voice-dialog button {font:inherit;color:inherit;background:transparent;border:1px solid var(--border-color,#343437);border-radius:9px;padding:10px 13px;cursor:pointer;}
-#iki-voice-dialog button.primary {background:#9fbaa5;color:#101410;border-color:#9fbaa5;font-weight:600;}
-#iki-voice-dialog button:disabled {opacity:.45;cursor:default;}
-#iki-voice-dialog .voice-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
-#iki-voice-dialog [hidden] {display:none!important;}
-#iki-voice-dialog #iki-voice-partial {opacity:.65; white-space:pre-wrap;overflow-wrap:anywhere;}
-#iki-voice-button {display:inline-flex;align-items:center;gap:6px;}
+/* IKILIFE — dictado directo en el banner de Inicio */
+#ik-voice-home[hidden], #ik-voice-home [hidden] {display:none!important}
+#ik-voice-home {box-sizing:border-box;width:100%;margin:0 0 16px;padding:14px 15px;border:1px solid var(--border-color,#262628);border-radius:var(--radius,12px);background:var(--white,#141415);color:var(--text-dark,#e6e6e3);font:inherit;}
+#ik-voice-home .ik-voice-row {display:flex;align-items:center;gap:12px;min-height:44px;}
+#ik-voice-home .ik-voice-toggle {display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--accent-soft,#24362b);color:var(--primary-green,#8db59a);cursor:pointer;}
+#ik-voice-home .ik-voice-toggle svg {width:23px;height:23px;}
+#ik-voice-home .ik-voice-toggle:disabled {opacity:.5;cursor:wait;}
+#ik-voice-home .ik-voice-stop {display:none;}
+#ik-voice-home[data-phase="recording"] .ik-voice-mic {display:none;}
+#ik-voice-home[data-phase="recording"] .ik-voice-stop {display:block;}
+#ik-voice-home[data-phase="recording"] .ik-voice-toggle {background:var(--primary-green,#8db59a);color:var(--bg-light,#0e0e0f);}
+#ik-voice-home .ik-voice-body {flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+#ik-voice-home .ik-voice-body strong {font-size:.98rem;font-weight:650;line-height:1.25;}
+#iki-voice-status {font-size:.75rem;line-height:1.4;color:var(--text-muted,#999);overflow-wrap:anywhere;}
+#ik-voice-home[data-phase="error"] #iki-voice-status {color:var(--c-warn,#c49a5e);}
+#iki-voice-meter {display:flex;align-items:center;justify-content:center;gap:3px;height:38px;flex:0 1 120px;min-width:45px;overflow:hidden;}
+#iki-voice-meter i {display:block;flex:1 1 3px;max-width:3px;height:3px;border-radius:4px;background:var(--primary-green,#8db59a);transition:height 65ms linear;}
+#iki-voice-clock {font-size:.72rem;color:var(--text-muted,#999);font-variant-numeric:tabular-nums;}
+#iki-voice-login, #iki-voice-draft {margin-top:12px;}
+#iki-voice-login {display:grid;gap:8px;}
+#iki-voice-login p, #iki-voice-partial {margin:0;font-size:.75rem;line-height:1.4;color:var(--text-muted,#999);}
+#ik-voice-home input, #ik-voice-home textarea {box-sizing:border-box;display:block;width:100%;padding:10px 12px;border:1px solid var(--border-color,#262628);border-radius:8px;color:var(--text-dark,#eee);background:var(--bg-light,#0e0e0f);font:inherit;font-size:16px;}
+#ik-voice-home textarea {resize:vertical;min-height:76px;max-height:220px;line-height:1.4;}
+#iki-voice-partial {padding-top:4px;}
+#iki-voice-actions {display:flex;gap:12px;align-items:center;margin-top:8px;}
+#ik-voice-home .ik-voice-action, #ik-voice-home .ik-voice-secondary {padding:8px 12px;border:1px solid var(--border-color,#262628);border-radius:8px;background:transparent;color:var(--text-muted,#aaa);font:inherit;font-size:.8rem;cursor:pointer;}
+#ik-voice-home .ik-voice-action {background:var(--accent-soft,#24362b);color:var(--primary-green,#8db59a);}
+#ik-voice-home button:focus-visible {outline:2px solid var(--primary-green,#8db59a);outline-offset:2px;}
+#iki-voice-relogin {margin-top:8px;}
+@media(max-width:360px){#ik-voice-home {padding:12px;}.ik-voice-row {gap:8px!important;}#iki-voice-meter {gap:2px;}#iki-voice-meter i:nth-child(n+15){display:none;}}
+@media(prefers-reduced-motion:reduce){#iki-voice-meter i {transition:none;}}

@@ -26,12 +26,11 @@
     <link rel="preconnect" href="https://pgawswfurouzstkapwby.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="./theme_minimal.css">
-    <link rel="stylesheet" href="./Components/brain_voice/brain_voice.css">
+    <link rel="stylesheet" href="./Components/brain_voice/brain_voice.css?v=20261206-2">
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <base target="_blank">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="./Components/brain_voice/brain_voice_home.css">
     <script defer src="./pwa.js"></script>
     <link rel="stylesheet" href="./Components/bottom_nav/bottom_nav.css?v=20261205-4">
 </head>
@@ -111,6 +110,37 @@
                 <div id="espejo-alma-container"></div>
 
                 <div id="habit-legend-yesterday"></div>
+
+                <!-- BrainDump: dictado directo en Inicio, sin modal -->
+                <section id="ik-voice-home" class="ik-voice-home" aria-label="Dictado BrainDump" data-phase="idle">
+                    <div class="ik-voice-row">
+                        <button id="iki-voice-toggle" type="button" class="ik-voice-toggle" aria-label="Iniciar dictado">
+                            <svg class="ik-voice-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 18.5v3M9 21.5h6"/></svg>
+                            <svg class="ik-voice-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+                        </button>
+                        <div class="ik-voice-body">
+                            <strong>BrainDump</strong>
+                            <span id="iki-voice-status" role="status" aria-live="polite">Vacía tu mente. Solo habla.</span>
+                        </div>
+                        <div id="iki-voice-meter" class="ik-voice-meter" hidden aria-hidden="true"></div>
+                        <span id="iki-voice-clock" class="ik-voice-clock" hidden>00:00</span>
+                    </div>
+                    <form id="iki-voice-login" hidden>
+                        <p>Conecta tu cuenta de Supabase una sola vez.</p>
+                        <input id="iki-voice-email" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required>
+                        <input id="iki-voice-password" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required>
+                        <button type="submit" class="ik-voice-action">Conectar</button>
+                    </form>
+                    <div id="iki-voice-draft" hidden>
+                        <textarea id="iki-voice-text" rows="3" aria-label="Pensamiento transcrito" placeholder="Tu voz se convierte en texto…"></textarea>
+                        <p id="iki-voice-partial" aria-hidden="true"></p>
+                        <div id="iki-voice-actions" class="ik-voice-actions" hidden>
+                            <button id="iki-voice-save" type="button" class="ik-voice-action">Guardar texto</button>
+                            <button id="iki-voice-discard" type="button" class="ik-voice-secondary">Descartar</button>
+                        </div>
+                    </div>
+                    <button id="iki-voice-relogin" class="ik-voice-secondary" type="button" hidden>Cambiar cuenta de voz</button>
+                </section>
 
                 <!-- Tareas semanales pendientes -->
                 <div id="home-weekly-tasks"></div>
@@ -626,8 +656,7 @@
     </div>
 
     <script defer src="main.js"></script>
-    <script defer src="./Components/brain_voice/brain_voice.js"></script>
-    <script defer src="./Components/brain_voice/brain_voice_home.js"></script>
+    <script defer src="./Components/brain_voice/brain_voice.js?v=20261206-2"></script>
     <script defer src="./Components/auth_lock/auth_lock.js"></script>
     <script defer src="./Components/mood_tracker/mood_tracker.js"></script>
     <script defer src="./Components/finance/finance.js"></script>
