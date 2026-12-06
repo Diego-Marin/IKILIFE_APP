@@ -1,21 +1,6 @@
-/**
- * ==========================================
- * COMPONENTE: PELÍCULAS (catálogo Pirateria TV dentro de IKILIFE)
- * ==========================================
- * Misma base de datos que la app React (tablas "movies" y "episodes"),
- * pero en otro proyecto de Supabase, por eso usa su propio cliente.
- *
- *   · Pestañas Películas / Series / Cursos + buscador
- *   · Series y cursos: ventana con módulos/temporadas y capítulos
- *   · Reproductor a pantalla completa: URL directa (R2) con subtítulos y
- *     reanudación, o iframe de Google Drive
- *
- * REQUIERE en index.html:
- *   <div id="view-movies" class="bottom-view"><div id="movies-root"></div></div>
- *   <link rel="stylesheet" href="./Components/movies/movies.css">
- *   <script defer src="./Components/movies/movies.js"></script>
- * y la pestaña en bottom_nav.js (llama a window.loadMovies()).
- * Usa el global "supabase" (CDN) y escapeHtml (main.js).
+/** IKILIFE — Cursos. Conserva las tablas movies/episodes, el cliente y el reproductor originales.
+ * El identificador movies se mantiene para no romper el menú ni la base de datos.
+ * Solo se consultan cursos; no se modifican ni eliminan registros.
  */
 (function () {
     'use strict';
@@ -25,24 +10,15 @@
 
     const MOVIE_COLUMNS = 'id, title, description, category, year, cover_url, drive_file_id, video_url, subtitle_url, type';
     const EPISODE_COLUMNS = 'id, series_id, season, episode, title, drive_file_id, video_url, subtitle_url';
-    const CATEGORIES = [
-        { id: 'movie', label: 'Películas', empty: 'películas' },
-        { id: 'series', label: 'Series', empty: 'series' },
-        { id: 'course', label: 'Cursos', empty: 'cursos' },
-    ];
     const CACHE_MS = 5 * 60 * 1000;
-    const TYPE_LABELS = { series: 'Serie', course: 'Curso' };
 
     let _db = null;
     let _movies = [];
     let _loadedAt = 0;
     let _loading = false;
-    let _cat = 'movie';
-    let _query = '';
     const _episodes = {};
 
     let _series = null;
-    let _season = null;
     let _seriesEl = null;
     let _playerEl = null;
     let _playerCleanup = null;
@@ -51,7 +27,7 @@
 
     const rootEl = () => document.getElementById('movies-root');
     const gridEl = () => document.getElementById('mv-grid');
-    const esc = t => (typeof escapeHtml === 'function' ? escapeHtml(t) : String(t == null ? '' : t));
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     function db() {
         if (!_db) {
@@ -113,34 +89,15 @@
     function buildShell(root) {
         if (root.dataset.mvBuilt) return;
         root.dataset.mvBuilt = '1';
-
-        root.innerHTML = `
-            <div class="camino-tabs mv-tabs">
-                ${CATEGORIES.map(c => `<button type="button" class="camino-tab-btn${c.id === _cat ? ' camino-tab-active' : ''}" data-mv-cat="${c.id}"><span class="camino-tab-label">${c.label}</span></button>`).join('')}
-            </div>
-            <input class="wt-input mv-search" type="search" placeholder="Buscar por título" aria-label="Buscar por título">
-            <div id="mv-grid"></div>`;
-
+        root.innerHTML = '<h2 class="mv-courses-title">Mis cursos</h2><div id="mv-grid" aria-live="polite"></div>';
         root.addEventListener('click', (e) => {
-            const tab = e.target.closest('[data-mv-cat]');
-            if (tab) {
-                _cat = tab.dataset.mvCat;
-                root.querySelectorAll('[data-mv-cat]').forEach(b => b.classList.toggle('camino-tab-active', b === tab));
-                renderGrid();
-                return;
-            }
             const card = e.target.closest('[data-mv-id]');
             if (card) selectMovie(_movies.find(m => String(m.id) === card.dataset.mvId));
-        });
-
-        root.querySelector('.mv-search').addEventListener('input', (e) => {
-            _query = e.target.value;
-            renderGrid();
         });
     }
 
     function cardHtml(m) {
-        const meta = [TYPE_LABELS[m.type], m.year, m.category].filter(Boolean).join(' · ');
+        const meta = [m.category, m.year].filter(Boolean).join(' · ');
         return `
         <button type="button" class="mv-card" data-mv-id="${esc(m.id)}" aria-label="${esc(m.title)}">
             <div class="mv-poster">
@@ -155,54 +112,43 @@
     function renderGrid() {
         const grid = gridEl();
         if (!grid) return;
-        const q = _query.trim().toLowerCase();
-        const list = _movies.filter(m => m.type === _cat &&
-            (!q || `${m.title} ${m.category || ''} ${m.description || ''}`.toLowerCase().includes(q)));
-
-        if (list.length === 0) {
-            const label = CATEGORIES.find(c => c.id === _cat).empty;
-            grid.innerHTML = `<div class="mv-msg">${q ? 'Sin resultados.' : `Aún no hay ${label}.`}</div>`;
-            return;
-        }
-        grid.innerHTML = `<div class="mv-grid">${list.map(cardHtml).join('')}</div>`;
+        const list = _movies.filter(m => m.type === 'course');
+        grid.innerHTML = list.length
+            ? `<div class="mv-grid">${list.map(cardHtml).join('')}</div>`
+            : '<div class="mv-msg">Aún no hay cursos.</div>';
     }
 
     async function load(force) {
         const root = rootEl();
         if (!root) return;
         buildShell(root);
-
-        if (!force && _movies.length && Date.now() - _loadedAt < CACHE_MS) { renderGrid(); return; }
+        if (!force && _loadedAt && Date.now() - _loadedAt < CACHE_MS) { renderGrid(); return; }
         if (_loading) return;
         _loading = true;
-        if (!_movies.length) gridEl().innerHTML = '<div class="mv-msg">Cargando catálogo…</div>';
-
-        const { data, error } = await db().from('movies').select(MOVIE_COLUMNS).order('created_at', { ascending: false });
-        _loading = false;
-
-        if (error) {
-            console.error('Error cargando películas:', error.message);
-            if (!_movies.length) gridEl().innerHTML = `<div class="mv-msg">No se pudo cargar el catálogo.<br>${esc(error.message)}</div>`;
-            return;
-        }
-        _movies = (data || []).map(mapMovie);
-        _loadedAt = Date.now();
-        renderGrid();
+        if (!_movies.length) gridEl().innerHTML = '<div class="mv-msg">Cargando cursos…</div>';
+        try {
+            const { data, error } = await db().from('movies').select(MOVIE_COLUMNS)
+                .eq('type', 'course').order('created_at', { ascending: false });
+            if (error) throw error;
+            _movies = (data || []).filter(r => r.type === 'course').map(mapMovie);
+            _loadedAt = Date.now();
+            renderGrid();
+        } catch (error) {
+            console.error('Error cargando cursos:', error.message);
+            if (!_movies.length) gridEl().innerHTML = `<div class="mv-msg">No se pudieron cargar los cursos.<br>${esc(error.message || error)}</div>`;
+        } finally { _loading = false; }
     }
 
     function selectMovie(m) {
-        if (!m) return;
-        if (m.type === 'series' || m.type === 'course') openSeries(m);
-        else openPlayer({ title: m.title, driveFileId: m.driveFileId, videoUrl: m.videoUrl, subtitleUrl: m.subtitleUrl });
+        if (m?.type === 'course') openSeries(m);
     }
 
     /* ==========================================
-       SERIES / CURSOS
+       CURSOS / CLASES
        ========================================== */
     async function openSeries(m) {
         closeSeries();
         _series = m;
-        _season = null;
 
         const meta = [m.year, m.category].filter(Boolean).join(' · ');
         const el = document.createElement('div');
@@ -220,13 +166,12 @@
                     <button type="button" class="mv-x" data-mv-act="close-series" aria-label="Cerrar">✕</button>
                 </header>
                 ${m.description ? `<p class="mv-desc">${esc(m.description)}</p>` : ''}
-                <div class="mv-body"><div class="mv-msg">Cargando capítulos…</div></div>
+                <div class="mv-body"><div class="mv-msg">Cargando clases…</div></div>
             </div>`;
 
         el.addEventListener('click', (e) => {
             if (e.target === el || e.target.closest('[data-mv-act="close-series"]')) return closeSeries();
-            const s = e.target.closest('[data-mv-season]');
-            if (s) { _season = Number(s.dataset.mvSeason); return renderEpisodes(); }
+            if (e.target.closest('[data-mv-direct]')) return openPlayer({ title: m.title, driveFileId: m.driveFileId, videoUrl: m.videoUrl, subtitleUrl: m.subtitleUrl });
             const ep = e.target.closest('[data-mv-ep]');
             if (ep) playEpisode(ep.dataset.mvEp);
         });
@@ -242,7 +187,7 @@
                 .order('episode', { ascending: true });
             if (_series !== m || !_seriesEl) return;
             if (error) {
-                _seriesEl.querySelector('.mv-body').innerHTML = `<div class="mv-msg">No se pudieron cargar los capítulos.<br>${esc(error.message)}</div>`;
+                _seriesEl.querySelector('.mv-body').innerHTML = `<div class="mv-msg">No se pudieron cargar las clases.<br>${esc(error.message)}</div>`;
                 return;
             }
             _episodes[m.id] = (data || []).map(mapEpisode);
@@ -254,39 +199,35 @@
         if (!_seriesEl || !_series) return;
         const body = _seriesEl.querySelector('.mv-body');
         const list = _episodes[_series.id] || [];
-        const isCourse = _series.type === 'course';
-
-        if (list.length === 0) {
-            body.innerHTML = `<div class="mv-msg">${isCourse ? 'Aún no hay clases.' : 'Aún no hay capítulos.'}</div>`;
+        if (!list.length) {
+            body.innerHTML = (_series.videoUrl || _series.driveFileId)
+                ? '<button type="button" class="mv-ep mv-direct" data-mv-direct>Reproducir curso</button>'
+                : '<div class="mv-msg">Aún no hay clases.</div>';
             return;
         }
-
-        const seasons = [...new Set(list.map(e => e.season))].sort((a, b) => a - b);
-        const current = _season != null && seasons.includes(_season) ? _season : seasons[0];
-        const eps = list.filter(e => e.season === current);
-
-        body.innerHTML = `
-            <div class="mv-seasons">
-                ${seasons.map(s => `<button type="button" class="mv-season${s === current ? ' mv-season--on' : ''}" data-mv-season="${s}">${isCourse ? 'Módulo' : 'Temporada'} ${s}</button>`).join('')}
-            </div>
-            <ul class="mv-eps">
-                ${eps.map(e => `
-                <li><button type="button" class="mv-ep" data-mv-ep="${esc(e.id)}">
-                    <span class="mv-ep-num">${e.episode}</span>
-                    <span class="mv-ep-title">${esc(e.title || `${isCourse ? 'Clase' : 'Capítulo'} ${e.episode}`)}</span>
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                </button></li>`).join('')}
-            </ul>`;
+        const modules = [...new Set(list.map(e => e.season))].sort((a,b) => Number(a)-Number(b));
+        body.innerHTML = modules.map(module => `
+            <section class="mv-module">
+                <h3 class="mv-module-title">${module == null ? 'Clases' : `Módulo ${esc(module)}`}</h3>
+                <ul class="mv-eps">
+                    ${list.filter(e => e.season === module).map(e => `
+                    <li><button type="button" class="mv-ep" data-mv-ep="${esc(e.id)}">
+                        <span class="mv-ep-num">${esc(e.episode)}</span>
+                        <span class="mv-ep-title">${esc(e.title || `Clase ${e.episode ?? ''}`)}</span>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    </button></li>`).join('')}
+                </ul>
+            </section>`).join('');
     }
 
     function playEpisode(id) {
+        if (!_series) return;
         const list = _episodes[_series.id] || [];
         const ep = list.find(e => String(e.id) === String(id));
         if (!ep) return;
-        const isCourse = _series.type === 'course';
-        const code = `${isCourse ? 'M' : 'T'}${ep.season} ${isCourse ? 'C' : 'E'}${ep.episode}`;
+        const code = [ep.season == null ? '' : `M${ep.season}`, ep.episode == null ? '' : `C${ep.episode}`].filter(Boolean).join(' ');
         openPlayer({
-            title: `${_series.title} · ${code}${ep.title ? ` · ${ep.title}` : ''}`,
+            title: [_series.title, code, ep.title].filter(Boolean).join(' · '),
             driveFileId: ep.driveFileId, videoUrl: ep.videoUrl, subtitleUrl: ep.subtitleUrl,
         });
     }
@@ -452,5 +393,43 @@
         else if (_seriesEl) closeSeries();
     });
 
+    /* El menú inferior lo monta bottom_nav.js. Conservamos su botón, ruta y listeners. */
+    function syncCoursesNavigation() {
+        const items = [...document.querySelectorAll('.bottom-nav .bottom-nav-item')];
+        const button = items.find(el => {
+            const label = (el.querySelector('.nav-label')?.textContent || el.textContent || '').trim();
+            const route = [el.id, el.dataset.view, el.dataset.tab, el.dataset.target, el.getAttribute('onclick')].join(' ');
+            return /^(cine|películas|peliculas|cursos)$/i.test(label) || /movies/i.test(route);
+        }) || (items.length === 5 ? items[4] : null);
+        if (!button) return;
+        let label = button.querySelector('.nav-label');
+        if (!label) {
+            label = document.createElement('span');
+            label.className = 'nav-label';
+            button.append(label);
+        }
+        if (label.textContent !== 'Cursos') label.textContent = 'Cursos';
+        if (button.getAttribute('aria-label') !== 'Cursos') button.setAttribute('aria-label', 'Cursos');
+        if (button.title !== 'Cursos') button.title = 'Cursos';
+        if (!button.querySelector('svg[data-courses-icon]')) {
+            const icon = '<svg data-courses-icon="1" class="nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></svg>';
+            const old = button.querySelector('svg');
+            if (old) old.outerHTML = icon;
+            else button.insertAdjacentHTML('afterbegin', icon);
+        }
+    }
+    function initNavigation() {
+        syncCoursesNavigation();
+        const observer = new MutationObserver(records => {
+            if (records.some(r => {
+                const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+                return el?.closest('.bottom-nav') || [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches('.bottom-nav') || n.querySelector('.bottom-nav')));
+            })) syncCoursesNavigation();
+        });
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
     window.loadMovies = load;
+    window.loadCourses = load;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNavigation, {once: true});
+    else initNavigation();
 })();

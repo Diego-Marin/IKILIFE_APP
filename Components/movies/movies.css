@@ -1,9 +1,14 @@
 /**
  * ==========================================
- * COMPONENTE: PELÍCULAS — ESTILOS
+ * COMPONENTE: CURSOS — ESTILOS
  * ==========================================
  */
-.mv-search { margin: 0 0 14px; }
+ .mv-courses-title {
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
 
 .mv-msg {
     padding: 32px 8px;
@@ -94,7 +99,7 @@
     color: var(--text-muted);
 }
 
-/* ---------- Ventana de serie / curso ---------- */
+/* ---------- Ventana del curso ---------- */
 .mv-modal {
     position: fixed;
     inset: 0;
@@ -150,31 +155,9 @@
     cursor: pointer;
 }
 
-.mv-seasons {
-    display: flex;
-    gap: 8px;
-    margin: 16px 0 12px;
-    padding-bottom: 2px;
-    overflow-x: auto;
-}
-
-.mv-season {
-    flex-shrink: 0;
-    padding: 6px 14px;
-    border-radius: 20px;
-    border: 1px solid var(--border-color);
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.mv-season--on {
-    background: var(--bg-header);
-    border-color: var(--text-muted);
-    color: var(--text-dark);
-}
+.mv-module { margin-top: 18px; }
+.mv-module-title { font-size: 0.85rem; font-weight: 600; margin: 0 0 8px; color: var(--text-dark); }
+.mv-direct { margin-top: 16px; }
 
 .mv-eps {
     display: grid;

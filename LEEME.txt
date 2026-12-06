@@ -1,0 +1,11 @@
+IKILIFE — actualización acumulada de archivos completos
+
+Copia el contenido de este ZIP sobre la raíz de tu repositorio IKILIFE (donde está index.html), aceptando reemplazar los archivos incluidos. No borres los demás archivos. No hay CMD ni pasos para editar código. Publica normalmente en GitHub Pages.
+
+Incluye: index.html actual con cinco etiquetas reales, bottom_nav.css con medidas iguales, movies.js y movies.css originales adaptados a Cursos, PWA y dictado desde Inicio de las actualizaciones anteriores.
+
+No sustituye main.js, bottom_nav.js ni los demás componentes que no fueron adjuntados. El componente original de navegación inferior se conserva; movies.js actualiza su botón Cine a Cursos, conservando su evento y su ruta. No se modifica la base de datos ni la Edge Function desplegada. Solo se consultan filas con type=course de la tabla movies y sus clases en episodes. Se conserva el reproductor y su progreso local original. Los datos de películas y series permanecen intactos. No se migra ni elimina la lista local creada por versiones anteriores.
+
+No necesitas cambiar los secretos de Azure o Supabase. Si modificaste los archivos de voz o el tema después de la actualización anterior, conserva una copia de seguridad antes de reemplazar.
+
+Se ha probado la interfaz y la consulta de cursos con datos simulados; falta verificar contra tu repositorio publicado y la base de datos real. El dictado conserva el código anterior, no se ha vuelto a probar contra Azure.

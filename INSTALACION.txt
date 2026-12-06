@@ -1,22 +1,13 @@
-IKILIFE — BrainDump en Inicio
-============================
+IKILIFE — corrección de simetría de los menús (v2)
 
-Este complemento requiere que hayas aplicado el ZIP PWA + BrainDump por voz anterior.
-No sustituye brain_voice.js ni brain_voice.css. No cambia Azure, Supabase ni sus secretos.
+Si instalaste la actualización Cursos + Navegación anterior:
+1. Sustituye solamente Components/navigation_ui/navigation_ui.css por el archivo de este ZIP.
+2. En index.html, reemplaza la referencia CSS anterior (no añadas una segunda):
+<link rel="stylesheet" href="./Components/navigation_ui/navigation_ui.css?v=2">
+Déjala después de theme_minimal.css y de los demás estilos, justo antes de </head>.
+3. Publica en GitHub Pages. Cuando termine el despliegue, recarga con Ctrl+F5 en el PC; en el móvil cierra y abre la PWA. Si sigue apareciendo la versión anterior, prueba en una pestaña privada del navegador. No borres los datos del sitio: la lista de cursos anterior usa localStorage.
 
-1. Copia la carpeta Components de este ZIP a la raíz de IKILIFE, fusionando las carpetas.
-2. En index.html, añade al final de los enlaces CSS (antes de </head>):
-   <link rel="stylesheet" href="./Components/brain_voice/brain_voice_home.css">
-3. En index.html, después de la etiqueta script que carga brain_voice.js, añade:
-   <script defer src="./Components/brain_voice/brain_voice_home.js"></script>
-4. Publica los cambios en GitHub Pages. Abre la app y recarga (Ctrl+F5 en PC).
-5. Verifica que el banner aparezca debajo de hábitos de ayer, antes de tareas semanales.
-6. Toca Dictar, inicia sesión si te lo pide y prueba guardar un pensamiento.
-   Verifica que aparezca en el historial de BrainDump una sola vez.
+Si no instalaste la actualización anterior, copia también navigation_ui.js (incluido sin modificaciones) y añade su referencia una sola vez antes de </body>:
+<script defer src="./Components/navigation_ui/navigation_ui.js"></script>
 
-Este complemento oculta el acceso original junto a Nueva Idea y llama al mismo botón
-interno desde Inicio, manteniendo sus eventos existentes. Si no detecta ese botón,
-el banner permanece deshabilitado y el acceso original no se oculta. La implementación
-original de brain_voice.js no estaba disponible para verificar el selector ni la ubicación
- del modal: si el modal no se muestra desde Inicio, necesitamos revisar ese archivo.
-No se ha probado contra la aplicación publicada ni contra Azure o Supabase.
+Medidas compartidas: texto 10 px (9 px hasta 340 px), peso 500, altura de línea 12 px, fuente Outfit con alternativas, iconos 22×22 px, altura de botón 62 px. No se toca la base de datos, Azure, BrainDump ni los datos de cursos.

@@ -1,91 +1,119 @@
-/**
- * ==========================================
- * BOTTOM NAVIGATION BAR (Pegado, minimalista)
- * ==========================================
- */
-
+/** IKILIFE — navegación superior e inferior, mismas medidas y cinco columnas. */
+:root {
+    --iki-nav-height: 62px;
+    --iki-nav-icon: 22px;
+    --iki-nav-label-size: 10px;
+    --iki-nav-label-height: 13px;
+    --iki-nav-gap: 6px;
+    --iki-nav-muted: #85858A;
+    --iki-nav-width: 600px;
+    --iki-nav-padding: 20px;
+}
 .bottom-nav {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: 0; left: 0; right: 0;
     z-index: 1000;
-    background: var(--white);
+    background: var(--bg-light);
     border-top: 1px solid var(--border-color);
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-
-.bottom-nav-inner {
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
-    max-width: 600px;
+.bottom-nav .bottom-nav-inner,
+header.main-header .header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    width: 100% !important;
+    gap: 0 !important;
+    box-sizing: border-box;
+}
+.bottom-nav .bottom-nav-inner {
+    max-width: var(--iki-nav-width);
     margin: 0 auto;
-    height: 68px;
-    padding: 0 12px;
+    height: var(--iki-nav-height) !important;
+    padding: 0 var(--iki-nav-padding);
 }
-.bottom-nav-item {
-    flex: 0 1 72px;
-    min-width: 48px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: none;
-    border: none;
+header.main-header .header-actions {
+    height: var(--iki-nav-height) !important;
+    margin: 0;
+    padding: 0;
+}
+header.main-header .header-actions > button.icon-btn,
+.bottom-nav .bottom-nav-inner .bottom-nav-item {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: var(--iki-nav-height) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+    aspect-ratio: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: var(--iki-nav-gap) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none !important;
     cursor: pointer;
-    height: 100%;
-    padding: 4px 0;
-    transition: color 0.15s ease;
+    color: var(--iki-nav-muted) !important;
+    text-align: center;
+    transform: none !important;
+    -webkit-tap-highlight-color: transparent;
 }
-
-
-.nav-icon {
-    width: 25px;
-    height: 25px;
-    stroke-width: 2.5;
-    transition: stroke 0.15s ease;
+header.main-header .header-actions > button.icon-btn > svg,
+.bottom-nav .bottom-nav-inner .bottom-nav-item > svg,
+.bottom-nav .bottom-nav-inner .bottom-nav-item .nav-icon {
+    display: block !important;
+    width: var(--iki-nav-icon) !important;
+    height: var(--iki-nav-icon) !important;
+    min-width: var(--iki-nav-icon) !important;
+    min-height: var(--iki-nav-icon) !important;
+    flex: 0 0 var(--iki-nav-icon) !important;
+    stroke-width: 2 !important;
+    stroke: currentColor !important;
 }
-
-.nav-label {
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    transition: color 0.15s ease;
+header.main-header .header-actions > button.icon-btn > .nav-label,
+.bottom-nav .bottom-nav-inner .bottom-nav-item .nav-label {
+    display: block !important;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    font-size: var(--iki-nav-label-size) !important;
+    font-weight: 500 !important;
+    line-height: var(--iki-nav-label-height) !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+    color: inherit !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-transform: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
-
-/* Inactivo */
-.bottom-nav-item:not(.active) {
-    color: #666;
+/* Las etiquetas reales ya están en el HTML; evita duplicados de versiones antiguas. */
+header.main-header .header-actions > button.icon-btn::after {
+    content: none !important;
+    display: none !important;
 }
-.bottom-nav-item:not(.active) .nav-icon {
-    stroke: #666;
+header.main-header .header-actions > button.icon-btn > .iki-nav-label { display: none !important; }
+.bottom-nav .bottom-nav-inner .bottom-nav-item.active,
+header.main-header .header-actions > button.icon-btn.active {
+    color: var(--primary-green) !important;
 }
-.bottom-nav-item:not(.active) .nav-label {
-    color: #666;
+header.main-header .header-actions > button.icon-btn:focus-visible,
+.bottom-nav .bottom-nav-inner .bottom-nav-item:focus-visible {
+    outline: 1px solid var(--primary-green) !important;
+    outline-offset: -2px;
+    border-radius: 6px;
 }
-
-/* Activo: solo color, sin fondo, sin punto, sin línea */
-.bottom-nav-item.active {
-    color: var(--primary-green);
-}
-.bottom-nav-item.active .nav-icon {
-    stroke: var(--primary-green);
-}
-.bottom-nav-item.active .nav-label {
-    color: var(--primary-green);
-}
-
-/* Padding del contenedor (ajustado a altura 68px del bottom nav) */
-.container {
-    padding-bottom: 84px !important;
-}
-
-/* Vistas */
-.bottom-view {
-    display: none;
-}
-.bottom-view.active {
-    display: block;
+.container { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+.bottom-view { display: none; }
+.bottom-view.active { display: block; }
+/* En pantallas muy angostas ambos menús se ajustan de la misma forma. */
+@media (max-width: 359px) {
+    :root { --iki-nav-label-size: 9px; }
 }
