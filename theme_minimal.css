@@ -92,11 +92,6 @@ button.brand-name {
     color: var(--text-muted);
 }
 
-.header-actions #vision-header-btn,
-.header-actions #odios-header-btn {
-    color: var(--text-muted);
-}
-
 @media (hover: hover) {
     .header-actions .icon-btn:hover {
         color: var(--text-dark);
@@ -105,8 +100,11 @@ button.brand-name {
     }
 }
 
-.header-actions .icon-btn svg {
-    stroke-width: 1.9;
+/* Botones del header: un poco más grandes */
+.header-actions .icon-btn { flex: 0 1 46px; }
+.header-actions .icon-btn svg { width: 24px; height: 24px; stroke-width: 1.9; }
+@media (max-width: 360px) {
+    .header-actions .icon-btn svg { width: 22px; height: 22px; }
 }
 
 .icon-btn:hover {
@@ -165,7 +163,6 @@ button.brand-name {
 /* ==========================================
    4. SUPERFICIES: todo plano, sin degradados ni sombras
    ========================================== */
-.progress-fusion-card,
 .today-dashboard,
 .habit-legend-box,
 .home-plan-item,
@@ -229,11 +226,6 @@ button.brand-name {
 .hs, .hs-viewport, .hs-empty { border-radius: var(--radius); }
 /* Imágenes un poco menos saturadas para que no dominen la pantalla */
 .hs-slide img { filter: saturate(0.85); }
-
-.progress-fusion-card { padding: 16px; margin-bottom: 16px; }
-.progress-fusion-header span:first-child { font-weight: 600; }
-
-.fusion-weeks-grid .week-box.passed { opacity: 0.55; }
 
 /* Planes próximos */
 .home-plan-item {
@@ -312,21 +304,35 @@ button.brand-name {
 /* ==========================================
    8. SENTIMIENTOS (Positivos / Negativos)
    ========================================== */
-.sent-tabs { background: transparent; border-radius: var(--radius); }
-.sent-tab-btn { font-weight: 600; border-radius: 9px; }
-.sent-tab-btn.sent-tab-active {
-    background-color: var(--bg-header);
-    color: var(--text-dark);
-}
-
 .mood-card { background: var(--white); }
 .mood-card--love { --mood-accent: var(--c-pos); }
 .mood-card--odio { --mood-accent: var(--c-neg); }
 .mood-card--sentimiento { --mood-accent: var(--primary-green); }
 
 /* El color de los chips lo inyecta JS en línea; se unifica aquí */
-.mood-chip { --chip-color: var(--mood-accent) !important; background-color: transparent; }
-.mood-chip--active { color: #0E0E0F; }
+/* Chips 1..N: sin relleno por defecto; el seleccionado se rellena con el
+   color de la tarjeta (verde / rosa / rojo) y texto oscuro legible. */
+.mood-chip {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+.mood-chip.mood-chip--active {
+    background-color: var(--mood-accent);
+    border-color: var(--mood-accent);
+    color: #0E0E0F;
+    font-weight: 700;
+}
+@media (hover: hover) {
+    .mood-chip:not(:disabled):not(.mood-chip--active):hover {
+        border-color: var(--mood-accent);
+        color: var(--text-dark);
+    }
+}
+.mood-card--locked .mood-chip.mood-chip--active { opacity: 0.7; }
 
 .mood-save-btn {
     background: var(--primary-green);
@@ -340,13 +346,7 @@ button.brand-name {
 /* ==========================================
    9. METAS / ODIOS (tableros de imágenes)
    ========================================== */
-.vision-tab-btn { font-weight: 600; background: transparent; border-radius: 999px; }
-.vision-tab-btn.vision-tab-active {
-    background: var(--bg-header);
-    color: var(--text-dark);
-    border-color: var(--text-muted);
-    -webkit-text-fill-color: var(--text-dark);
-}
+/* Las pastillas de cada regla/cosa se estilan en vision_board.css (distintas a las etiquetas del hub). */
 .vision-feed-item, .vision-feed-add { border-radius: var(--radius); }
 .vision-feed-img { filter: saturate(0.9); }
 .vision-feed-count svg { color: var(--c-pos); }
@@ -361,20 +361,29 @@ button.brand-name {
     background-color: rgba(196, 104, 95, 0.08);
 }
 @media (hover: hover) {
-    #odios-board-root .vision-tab-btn:not(.vision-tab-active):hover { border-color: var(--c-neg); }
+    #odios-board-root .vision-tab-btn:not(.vision-tab-active):hover { color: var(--c-neg); }
 }
 
 /* ==========================================
    10. PLANES
    ========================================== */
-.plan-card-title { font-weight: 600; }
+/* Tarjetas de plan: mismo aspecto que las tareas semanales */
+#list-planes .plan-card {
+    margin: 0 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--white);
+    overflow: hidden;
+}
+.plan-card-main { padding: 13px 16px; }
+.plan-card-title { font-size: 0.9rem; font-weight: 600; }
+.plan-card-title:hover { text-decoration: none; }
+.plan-card-date { font-size: 0.72rem; font-weight: 500; }
 .plan-countdown { background: transparent; border: 1px solid var(--border-color); }
 .plan-countdown-num { color: var(--text-dark); }
 .plan-countdown-soon .plan-countdown-num { color: var(--c-warn); }
 .plan-countdown-today { background: var(--accent-soft); border-color: transparent; }
 .plan-countdown-today .plan-countdown-num { color: var(--primary-green); }
-.plan-item-row { background: transparent; border: 1px solid var(--border-color); }
-.plan-item-delete:hover { color: var(--c-neg); }
 
 /* ==========================================
    11. FINANZAS
@@ -500,4 +509,112 @@ button.brand-name {
 
 @media (prefers-reduced-motion: reduce) {
     * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ==========================================
+   18. LIMPIEZA VISIBLE
+   ========================================== */
+/* Pestañas: mismo estilo que los tabs de Metas (vision-tabs) */
+.camino-tabs, .camino-tabs--2 {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 12px;
+    border: none; overflow: visible;
+}
+.camino-tab-btn {
+    flex: 0 1 auto; max-width: 100%; flex-direction: row; gap: 0;
+    padding: 8px 16px; margin: 0; border-radius: 20px;
+    border: 1px solid var(--border-color); background: transparent; box-shadow: none;
+    color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.camino-tab-icon { display: none; }
+.camino-tab-label {
+    display: inline-block; font-size: 0.82rem; font-weight: 600; letter-spacing: 0;
+    text-transform: lowercase; white-space: nowrap;
+}
+.camino-tab-label::first-letter { text-transform: uppercase; }
+@media (hover: hover) {
+    .camino-tab-btn:not(.camino-tab-active):hover { border-color: var(--primary-green); color: var(--text-dark); }
+}
+.camino-tab-btn.camino-tab-active {
+    background: var(--bg-header); border-color: var(--text-muted); color: var(--text-dark); box-shadow: none;
+}
+.camino-tab-btn--add {
+    flex: 0 0 auto; width: 36px; height: 36px; padding: 0; justify-content: center; align-items: center;
+    border-radius: 50%; border: 1px dashed var(--border-color); color: var(--text-muted);
+}
+.camino-tab-btn--add .camino-tab-label { display: none; }
+.camino-tab-btn--add::before { content: "+"; font-size: 1.3rem; font-weight: 400; line-height: 1; }
+.camino-tab-btn--add:hover { border-style: solid; border-color: var(--primary-green); color: var(--primary-green); }
+
+/* Tarjetas sin bordes: solo un fondo apenas más claro */
+.habit-card, .mood-card, .lr-card, .english-acc, .summary-card,
+.home-plan-item, .passion-card, .export-center-option, .kpi-card {
+    border-color: transparent !important;
+    background: var(--white);
+}
+
+/* Carrusel de Inicio más bajo */
+.hs-viewport { aspect-ratio: 16 / 9; }
+
+
+/* ==========================================
+   19. INICIO, PLANES E INGLÉS SIMPLIFICADOS
+   ========================================== */
+/* Inicio: solo la lista de planes, sin tarjeta ni título */
+.today-dashboard { background: transparent; border: none; border-radius: 0; margin-bottom: 16px; overflow: visible; }
+.home-upcoming-plans { padding: 0; }
+.home-plans-list { padding: 0; gap: 8px; }
+.home-upcoming-plans .top-habit-empty { padding: 12px 0 !important; }
+
+/* Inglés: resumen mínimo */
+.english-summary { gap: 16px; padding: 16px; }
+.english-sum-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    margin-bottom: 8px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted);
+}
+.english-sum-row strong {
+    margin-right: 4px; font-size: 1.4rem; font-weight: 700; color: var(--text-dark);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   20. VISOR DE IMAGEN (mantener presionada una regla de hábito)
+   ========================================== */
+.habit-rule-img {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+.img-viewer {
+    position: fixed; inset: 0; z-index: 3000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 24px; background: rgba(0, 0, 0, 0.92); cursor: zoom-out;
+    animation: imgViewerIn 0.18s ease;
+}
+.img-viewer-img {
+    max-width: 100%; max-height: 80vh; object-fit: contain;
+    border-radius: var(--radius); -webkit-touch-callout: none; user-select: none;
+}
+.img-viewer-caption { max-width: 90%; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+@keyframes imgViewerIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .img-viewer { animation: none; } }
+
+/* ==========================================
+   21. ICONOS DEL HEADER: sin borde ni fondo
+   ========================================== */
+.header-actions .icon-btn,
+.header-actions .icon-btn:hover,
+.header-actions .icon-btn:active,
+.header-actions .icon-btn:focus,
+.header-actions .icon-btn:focus-visible {
+    border: none;
+    background: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+    .header-actions .icon-btn:hover { color: var(--text-dark); }
 }

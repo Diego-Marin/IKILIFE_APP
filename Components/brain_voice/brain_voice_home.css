@@ -1,0 +1,31 @@
+/* IKILIFE — banner de dictado en Inicio; respeta los tokens del tema. */
+#view-ideas .ik-voice-home__source { display: none !important; }
+#view-home .ik-voice-home {
+  box-sizing: border-box;
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  margin: 0 0 16px;
+  padding: 15px 16px;
+  border: 1px solid var(--border-color, #2a2e2b);
+  border-radius: 14px;
+  background: var(--white, #171a18);
+  color: var(--text-dark, #e6e9e7);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .16s, opacity .16s;
+}
+#view-home .ik-voice-home:hover:not(:disabled) { border-color: var(--primary-green, #9bbda6); }
+#view-home .ik-voice-home:focus-visible { outline: 2px solid var(--primary-green, #9bbda6); outline-offset: 3px; }
+#view-home .ik-voice-home:disabled { opacity: .55; cursor: default; }
+.ik-voice-home__symbol { display: grid; place-items: center; flex: 0 0 43px; width: 43px; height: 43px; border-radius: 50%; background: var(--accent-soft, #24362b); color: var(--primary-green, #a1c0a8); }
+.ik-voice-home__body { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.ik-voice-home__title { font-size: .98rem; font-weight: 650; line-height: 1.2; }
+.ik-voice-home__subtitle { font-size: .77rem; color: var(--text-muted, #9b9f9d); line-height: 1.4; }
+.ik-voice-home__action { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; color: var(--primary-green, #a1c0a8); font-size: .77rem; font-weight: 600; }
+@media (max-width: 360px) { #view-home .ik-voice-home { padding: 12px; gap: 9px; } .ik-voice-home__action svg { display: none; } }
+@media (prefers-reduced-motion: reduce) { #view-home .ik-voice-home { transition: none; } }

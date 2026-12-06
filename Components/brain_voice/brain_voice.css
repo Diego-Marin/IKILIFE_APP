@@ -1,0 +1,13 @@
+#iki-voice-dialog { color:var(--text-dark,#eee); background:var(--white,#141415); border:1px solid var(--border-color,#343437); border-radius:16px; padding:20px; width:min(92vw,550px); max-height:85dvh; overflow:auto; box-sizing:border-box; }
+#iki-voice-dialog::backdrop { background:rgba(0,0,0,.72); }
+#iki-voice-dialog h2 {font-size:1.1rem;margin:0 0 10px;}
+#iki-voice-dialog p {font-size:.88rem; margin:8px 0;}
+#iki-voice-dialog textarea,#iki-voice-dialog input {box-sizing:border-box; width:100%;color:inherit;background:var(--bg-light,#0e0e0f); border:1px solid var(--border-color,#343437); border-radius:10px; padding:12px; font:inherit; margin:5px 0;}
+#iki-voice-dialog textarea {min-height:150px;resize:vertical;}
+#iki-voice-dialog button {font:inherit;color:inherit;background:transparent;border:1px solid var(--border-color,#343437);border-radius:9px;padding:10px 13px;cursor:pointer;}
+#iki-voice-dialog button.primary {background:#9fbaa5;color:#101410;border-color:#9fbaa5;font-weight:600;}
+#iki-voice-dialog button:disabled {opacity:.45;cursor:default;}
+#iki-voice-dialog .voice-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+#iki-voice-dialog [hidden] {display:none!important;}
+#iki-voice-dialog #iki-voice-partial {opacity:.65; white-space:pre-wrap;overflow-wrap:anywhere;}
+#iki-voice-button {display:inline-flex;align-items:center;gap:6px;}

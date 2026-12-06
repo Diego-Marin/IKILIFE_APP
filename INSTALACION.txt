@@ -1,0 +1,22 @@
+IKILIFE — BrainDump en Inicio
+============================
+
+Este complemento requiere que hayas aplicado el ZIP PWA + BrainDump por voz anterior.
+No sustituye brain_voice.js ni brain_voice.css. No cambia Azure, Supabase ni sus secretos.
+
+1. Copia la carpeta Components de este ZIP a la raíz de IKILIFE, fusionando las carpetas.
+2. En index.html, añade al final de los enlaces CSS (antes de </head>):
+   <link rel="stylesheet" href="./Components/brain_voice/brain_voice_home.css">
+3. En index.html, después de la etiqueta script que carga brain_voice.js, añade:
+   <script defer src="./Components/brain_voice/brain_voice_home.js"></script>
+4. Publica los cambios en GitHub Pages. Abre la app y recarga (Ctrl+F5 en PC).
+5. Verifica que el banner aparezca debajo de hábitos de ayer, antes de tareas semanales.
+6. Toca Dictar, inicia sesión si te lo pide y prueba guardar un pensamiento.
+   Verifica que aparezca en el historial de BrainDump una sola vez.
+
+Este complemento oculta el acceso original junto a Nueva Idea y llama al mismo botón
+interno desde Inicio, manteniendo sus eventos existentes. Si no detecta ese botón,
+el banner permanece deshabilitado y el acceso original no se oculta. La implementación
+original de brain_voice.js no estaba disponible para verificar el selector ni la ubicación
+ del modal: si el modal no se muestra desde Inicio, necesitamos revisar ese archivo.
+No se ha probado contra la aplicación publicada ni contra Azure o Supabase.
