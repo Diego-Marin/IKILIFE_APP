@@ -8,7 +8,8 @@ const sPart2 = "d2Z1cm91enN0a2Fwd2J5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5Nzg0NzEs
 const sPart3 = "MDU1NDQ3MX0.KciMvGBygkY2lTDtUIE_zztaODNX3XuWb_sEnpzkMHw";
 const SUPABASE_KEY = sPart1 + sPart2 + sPart3;
 
-
+const SUPABASE_URL = "https://pgawswfurouzstkapwby.supabase.co";
+const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /**
  * ==========================================

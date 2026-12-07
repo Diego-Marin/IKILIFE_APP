@@ -32,7 +32,7 @@
     if (auth) return;
     if (typeof _supabase === 'undefined' || !window.supabase?.createClient) throw Error('No se encontró el cliente Supabase de IKILIFE.');
     db = _supabase;
-    auth = window.getIkilifeAuth();
+    auth = window.ikiSharedAuth();
   }
   function sdk() {
     if (window.SpeechSDK) return Promise.resolve(window.SpeechSDK);
@@ -186,11 +186,14 @@
     catch(e){setPhase('error');status(textError(e));}
   });
   // Leaving Inicio stops the microphone, but does not automatically save an unfinished thought.
-  if(home)new MutationObserver(async()=>{
-    if(home.classList.contains('active'))return;
+  const homePanel=document.getElementById('iki-panel-today');
+  const stopWhenHidden=async()=>{
+    if(home?.classList.contains('active')&&!homePanel?.hidden)return;
     if(phase==='connecting'){++operation;cleanup();setPhase('idle');status('Dictado cancelado.');}
     else if(phase==='recording'&&!saving){try{await stop();status(hasDraft()?'Dictado detenido. Puedes guardar el texto.':'Dictado detenido.');}catch(e){setPhase('error');status(textError(e));}}
-  }).observe(home,{attributes:true,attributeFilter:['class']});
+  };
+  if(home)new MutationObserver(stopWhenHidden).observe(home,{attributes:true,attributeFilter:['class']});
+  if(homePanel)new MutationObserver(stopWhenHidden).observe(homePanel,{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('pagehide',()=>{++operation;cleanup();if(phase!=='saving')setPhase('idle');});
   setPhase('idle');
 })();

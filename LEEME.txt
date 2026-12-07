@@ -1,14 +1,14 @@
-IKILIFE — Mi dirección, fase 1
+IKILIFE 3 — Brújula personal integrada
 
-Instalación:
-1. Haz una copia de seguridad del repositorio actual (o crea una rama de prueba).
-2. Descomprime el ZIP en la raíz de IKILIFE. Reemplaza index.html y conserva la estructura de Components/life_direction/.
-3. Publica los tres archivos en GitHub Pages y recarga con Ctrl+F5.
-4. Abre Inicio, toca un proyecto, escribe su próxima acción y selecciona hasta dos prioridades semanales.
+1. Haz una copia de seguridad de tu carpeta actual. Descomprime este ZIP en una carpeta nueva o reemplaza los archivos conservando tus recursos propios (imágenes y otros archivos no incluidos en el ZIP de origen).
+2. Abre index.html mediante Go Live. Usa el mismo origen/puerto que antes para conservar localStorage. El PIN y los datos de Supabase no se modifican.
+3. Inicio ahora contiene Hoy, Brújula y Proyectos. En Brújula conecta tu cuenta existente si es necesario. BrainDump comparte esa sesión.
+4. La función actualmente desplegada sigue funcionando para agenda y hábitos. Para habilitar las fuentes ampliadas, abre Supabase > Edge Functions > ikilife-ai > Code y reemplaza index.ts con supabase/functions/ikilife-ai/index.ts de este ZIP. Pulsa Deploy. Conserva los secretos existentes GEMINI_API_KEY y GEMINI_MODEL (si existe) y la configuración JWT que ya funciona. No vuelvas a crear la cuenta o la clave.
+5. En Brújula, abre Datos que permito compartir y selecciona las fuentes necesarias. Prueba Mi día y Mi progreso. Verifica que la respuesta indique las fuentes y comprueba con tus registros reales. Las opciones ampliadas no funcionan con la función anterior; la interfaz lo indica.
+6. Publica en GitHub Pages solo después de probar. No publiques claves privadas. La aplicación contiene las claves anon públicas existentes, no una clave de Gemini.
 
-Base: index.html de IKILIFE_Navegacion_Compacta.zip. Se añaden solamente un contenedor y dos referencias CSS/JS. Si modificaste el index después, conserva tus cambios e integra estas tres adiciones en vez de sustituirlo.
-No requiere SQL, nuevos secretos, ni cambios en Azure. No modifica los módulos existentes.
-Los planes e inglés se leen del cliente _supabase existente. No se escriben registros en Supabase desde este módulo. Los planes de fecha pasada se señalan para revisión, no se asumen incumplidos. El avance de inglés mide registros con estado Tomada, no dominio del idioma.
-Las metas, enfoque semanal, acciones marcadas y elección de ocio se guardan en localStorage del navegador; no se sincronizan entre dispositivos ni se incluyen en el exportador existente. No borres los datos del navegador si quieres conservarlos. Las prioridades se desmarcan al comenzar una semana nueva (lunes, hora de Colombia).
-Las sugerencias de ocio son ideas, no eventos verificados. El dictado existente conserva su funcionamiento; la interpretación automática por IA y la recuperación contextual de pensamientos son fases futuras.
-Pruebas: sintaxis JS con Node; prueba aislada del componente en Chromium con datos de exportación y cliente Supabase y almacenamiento simulados, anchos 320/360/390/768/1366. No se probó la aplicación completa publicada ni su conexión real.
+Alcance: consultas de solo lectura por IA, agenda sin estado de finalización, hábitos, tareas semanales, inglés, metas, finanzas agregadas, intensidades emocionales agregadas y BrainDump opcional. Los proyectos de vida locales permanecen en localStorage; no se sincronizan entre dispositivos. Cine usa un proyecto Supabase separado y no se envía a Gemini. Las fuentes sensibles se habilitan explícitamente por consulta, sin recordar el consentimiento al recargar. La pregunta siempre se envía a Google. La voz de preguntas usa reconocimiento del navegador cuando está disponible.
+
+Seguridad: se conserva la sesión existente y el filtro de usuario de la Edge Function. No se cambian políticas RLS ni el acceso de los módulos antiguos, que deben auditarse antes de publicar; el PIN local no sustituye autenticación de base de datos. No se modifica ninguna tabla ni secreto desde el ZIP. No hay migraciones SQL necesarias para esta versión; si alguna tabla opcional no está disponible, la respuesta indica el aviso.
+
+Verificación: JavaScript comprobado con Node; TypeScript de la Edge Function transpilado sin errores de sintaxis. La prueba de navegador local quedó bloqueada por el entorno. No se ha verificado la conexión real a tus servicios ni desplegado la función ampliada. Los archivos originales de instalación corresponden a fases anteriores: sigue este LEEME para v3.
