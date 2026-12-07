@@ -32,7 +32,9 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <script defer src="./pwa.js"></script>
-    <link rel="stylesheet" href="./Components/bottom_nav/bottom_nav.css?v=20261205-4">
+    <link rel="stylesheet" href="./Components/bottom_nav/bottom_nav.css?v=20261207-1">
+    <link rel="stylesheet" href="./Components/life_direction/life_direction.css?v=1">
+    <link rel="stylesheet" href="./Components/ikilife_ai/ikilife_ai.css?v=1">
 </head>
 
 <body class="dark-mode">
@@ -102,6 +104,8 @@
 
             <!-- 🏠 INICIO -->
             <div id="view-home" class="bottom-view active">
+                <section id="iki-ai" aria-label="Asistente IKILIFE"></section>
+                <section id="iki-life-direction" aria-label="Mi dirección de vida"></section>
 
                 <!-- 🖼️ Imágenes motivacionales (carrusel) -->
                 <div id="home-slides-container"></div>
@@ -656,7 +660,9 @@
     </div>
 
     <script defer src="main.js"></script>
-    <script defer src="./Components/brain_voice/brain_voice.js?v=20261206-2"></script>
+    <script defer src="./Components/ikilife_ai/shared_auth.js?v=1"></script>
+    <script defer src="./Components/brain_voice/brain_voice.js?v=20261207-3"></script>
+    <script defer src="./Components/ikilife_ai/ikilife_ai.js?v=1"></script>
     <script defer src="./Components/auth_lock/auth_lock.js"></script>
     <script defer src="./Components/mood_tracker/mood_tracker.js"></script>
     <script defer src="./Components/finance/finance.js"></script>
@@ -668,6 +674,7 @@
     <script defer src="./Components/home_slides/home_slides.js"></script>
     <script defer src="./Components/weekly_tasks/weekly_tasks.js"></script>
     <script defer src="./Components/movies/movies.js?v=20261205-4"></script>
+    <script defer src="./Components/life_direction/life_direction.js?v=1"></script>
 </body>
 
 </html>

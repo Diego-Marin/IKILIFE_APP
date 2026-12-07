@@ -1,15 +1,14 @@
-IKILIFE — actualización acumulada: dictado directo en Inicio
+IKILIFE — Mi dirección, fase 1
 
-1. Haz un respaldo (commit) de tu repositorio. Extrae el ZIP en su raíz (donde está index.html), reemplazando los archivos incluidos, sin borrar los demás. Publica normalmente en GitHub Pages. No hay parches ni CMD. Se mantienen los menús, Cursos, PWA y los componentes existentes. Se reemplaza el código de dictado; ya no abre modal ni requiere brain_voice_home.js. Los archivos antiguos de ese componente quedan vacíos de funcionalidad para evitar duplicados. Se cambia la versión de las referencias JS/CSS del dictado y se evita caché HTTP en la navegación del service worker.
+Instalación:
+1. Haz una copia de seguridad del repositorio actual (o crea una rama de prueba).
+2. Descomprime el ZIP en la raíz de IKILIFE. Reemplaza index.html y conserva la estructura de Components/life_direction/.
+3. Publica los tres archivos en GitHub Pages y recarga con Ctrl+F5.
+4. Abre Inicio, toca un proyecto, escribe su próxima acción y selecciona hasta dos prioridades semanales.
 
-2. En Supabase > Edge Functions > speech-token > Code, reemplaza el código desplegado con supabase/functions/speech-token/index.ts incluido en el ZIP y despliega. Es un archivo completo de servidor, no debe cargarse desde index.html. No contiene claves. Conserva los cuatro Secrets:
-   AZURE_SPEECH_KEY = Clave 1 de Azure.
-   AZURE_SPEECH_REGION = código de región (ej. eastus, no la Clave 2).
-   IKILIFE_VOICE_USER_ID = UUID exacto del usuario de Authentication > Users.
-   IKILIFE_ORIGIN = origen de GitHub Pages (ej. https://usuario.github.io).
-
-3. Prueba desde la dirección PUBLICADA de GitHub Pages, no Go Live. Abre Inicio, toca el micrófono. Si falta la sesión de voz, conecta tu correo y contraseña en el propio banner y vuelve a tocar el micrófono. Autoriza el permiso. El mismo botón detiene y guarda. El audio solo se transmite a Azure; no se guarda ningún archivo. Se muestra el texto mientras hablas, con barras que reaccionan a la señal del micrófono. Si falla el guardado, el texto se mantiene en memoria hasta recargar; puedes reintentar. No se garantiza dictado en segundo plano o con pantalla bloqueada.
-
-4. Si falla, copia solo el mensaje visible (no tokens ni claves). En Supabase > Edge Functions > speech-token > Invocations, abre la solicitud reciente; Logs contiene códigos de diagnóstico del servidor, no claves. Si aparece 401 Invalid JWT del gateway, y no llega a ejecutarse el código, entra en Details de speech-token y desactiva únicamente Verify JWT / Verify JWT with legacy secret, después de desplegar este index.ts. La función sigue exigiendo un JWT válido mediante getUser y el UUID autorizado. No desactives RLS ni la autenticación interna. Si sale un error de CORS, confirma el origen real. Azure HTTP 401/403 indica rechazo de credenciales o acceso, 429 puede ser cuota o concurrencia, no necesariamente cuota agotada. Consulta Azure Portal > Voces inglés > Metrics > Audio Seconds Transcribed (agregación Sum, intervalo desde inicio del mes). 18.000 segundos = 5 horas del plan F0.
-
-Pruebas: sintaxis JS; navegador Chromium con sesión, token, reconocimiento y BD simulados; manejo de 401, inicio/fin, liberación de micrófono y reintento de guardado; lógica de la Edge Function con servicios simulados. No se ha accedido a tu proyecto real, ni medido cuota privada, ni desplegado la función por ti. El paquete es acumulado de los archivos disponibles de la actualización anterior, no un repositorio autónomo: conserva main.js, bottom_nav.js y los demás componentes originales. El guardado sigue usando el cliente y esquema anteriores (ideas_logs, content); no se han cambiado políticas RLS ni comprobado permisos reales.
+Base: index.html de IKILIFE_Navegacion_Compacta.zip. Se añaden solamente un contenedor y dos referencias CSS/JS. Si modificaste el index después, conserva tus cambios e integra estas tres adiciones en vez de sustituirlo.
+No requiere SQL, nuevos secretos, ni cambios en Azure. No modifica los módulos existentes.
+Los planes e inglés se leen del cliente _supabase existente. No se escriben registros en Supabase desde este módulo. Los planes de fecha pasada se señalan para revisión, no se asumen incumplidos. El avance de inglés mide registros con estado Tomada, no dominio del idioma.
+Las metas, enfoque semanal, acciones marcadas y elección de ocio se guardan en localStorage del navegador; no se sincronizan entre dispositivos ni se incluyen en el exportador existente. No borres los datos del navegador si quieres conservarlos. Las prioridades se desmarcan al comenzar una semana nueva (lunes, hora de Colombia).
+Las sugerencias de ocio son ideas, no eventos verificados. El dictado existente conserva su funcionamiento; la interpretación automática por IA y la recuperación contextual de pensamientos son fases futuras.
+Pruebas: sintaxis JS con Node; prueba aislada del componente en Chromium con datos de exportación y cliente Supabase y almacenamiento simulados, anchos 320/360/390/768/1366. No se probó la aplicación completa publicada ni su conexión real.

@@ -32,7 +32,7 @@
     if (auth) return;
     if (typeof _supabase === 'undefined' || !window.supabase?.createClient) throw Error('No se encontró el cliente Supabase de IKILIFE.');
     db = _supabase;
-    auth = window.supabase.createClient(db.supabaseUrl, db.supabaseKey, {auth:{storageKey:'ikilife-voice-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    auth = window.getIkilifeAuth();
   }
   function sdk() {
     if (window.SpeechSDK) return Promise.resolve(window.SpeechSDK);

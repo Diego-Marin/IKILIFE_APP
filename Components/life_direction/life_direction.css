@@ -1,0 +1,34 @@
+#iki-life-direction{display:grid;gap:16px;margin:12px 0 20px;color:var(--text-dark,#eee);font-family:inherit;min-width:0}
+#iki-life-direction *{box-sizing:border-box}
+#iki-life-direction h2,#iki-life-direction h3,#iki-life-direction p{margin:0}
+#iki-life-direction h2{font-size:1.35rem;font-weight:650;letter-spacing:-.025em}
+#iki-life-direction h3{font-size:.93rem;font-weight:600}
+#iki-life-direction .ild-caption{font-size:.72rem;color:var(--text-muted,#aaa);line-height:1.45}
+#iki-life-direction .ild-eyebrow{font-size:.65rem;text-transform:uppercase;letter-spacing:.11em;color:var(--text-muted,#aaa)}
+#iki-life-direction .ild-section{display:grid;gap:9px;min-width:0}
+#iki-life-direction .ild-card{background:var(--bg-header,#19191b);border:1px solid var(--border-color,#303033);border-radius:12px;padding:12px;min-width:0}
+#iki-life-direction button{font:inherit;color:inherit;cursor:pointer;min-width:0;white-space:normal}
+#iki-life-direction .ild-button{border:1px solid var(--border-color,#303033);border-radius:8px;background:transparent;padding:8px 12px;font-size:.78rem;min-height:40px}
+#iki-life-direction .ild-project{width:100%;display:flex;text-align:left;align-items:center;gap:11px;background:transparent;border:0;padding:10px 0;min-height:60px}
+#iki-life-direction .ild-project+.ild-project{border-top:1px solid var(--border-color,#303033)}
+#iki-life-direction .ild-project strong{display:block;font-size:.85rem;font-weight:600;overflow-wrap:anywhere}
+#iki-life-direction .ild-grow{flex:1;min-width:0}
+#iki-life-direction .ild-icon{width:22px;height:22px;flex:0 0 22px;color:var(--primary-green,#8db59a)}
+#iki-life-direction .ild-row{display:flex;align-items:center;gap:10px;min-width:0}
+#iki-life-direction .ild-row+.ild-row{margin-top:10px}
+#iki-life-direction .ild-row strong{font-size:.85rem;overflow-wrap:anywhere}
+#iki-life-direction .ild-line{height:5px;border-radius:9px;background:var(--border-color,#333);overflow:hidden;margin-top:9px}
+#iki-life-direction .ild-fill{height:100%;background:var(--primary-green,#8db59a);border-radius:9px}
+#iki-life-direction .ild-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#iki-life-direction .ild-choice{text-align:left;display:grid;gap:5px;min-height:88px}
+#iki-life-direction .ild-choice[aria-pressed=true]{border-color:var(--primary-green,#8db59a)}
+#iki-life-direction .ild-edit{display:grid;gap:8px;margin:4px 0 12px;padding:10px;border-left:2px solid var(--primary-green,#8db59a)}
+#iki-life-direction label{font-size:.75rem;color:var(--text-muted,#aaa);display:grid;gap:5px}
+#iki-life-direction input[type=text],#iki-life-direction textarea{width:100%;background:transparent;border:1px solid var(--border-color,#555);color:inherit;border-radius:7px;padding:9px;font:inherit;font-size:.84rem}
+#iki-life-direction textarea{resize:vertical;min-height:65px}
+#iki-life-direction input[type=checkbox]{accent-color:var(--primary-green,#8db59a);width:18px;height:18px;flex:none}
+#iki-life-direction [hidden]{display:none!important}
+#iki-life-direction .ild-status{font-size:.72rem;color:var(--text-muted,#aaa);overflow-wrap:anywhere}
+#iki-life-direction .ild-link{border:0;background:none;color:var(--primary-green,#8db59a);padding:8px 0;text-align:left;font-size:.78rem}
+#iki-life-direction button:focus-visible{outline:2px solid var(--primary-green,#8db59a);outline-offset:2px}
+@media(max-width:359px){#iki-life-direction .ild-card{padding:9px}#iki-life-direction{gap:13px}}

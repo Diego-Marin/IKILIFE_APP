@@ -7,11 +7,17 @@
     --iki-nav-gap: 6px;
     --iki-nav-muted: #85858A;
     --iki-nav-width: 600px;
+    --iki-header-icon: 24px;
+    --iki-header-label-size: 11px;
     --iki-nav-padding: 20px;
 }
 .bottom-nav {
     position: fixed;
     bottom: 0; left: 0; right: 0;
+    width: calc(100% - 2 * var(--iki-nav-padding));
+    max-width: calc(var(--iki-nav-width) - 2 * var(--iki-nav-padding));
+    margin-inline: auto;
+    box-sizing: border-box;
     z-index: 1000;
     background: var(--bg-light);
     border-top: 1px solid var(--border-color);
@@ -28,10 +34,10 @@ header.main-header .header-actions {
     box-sizing: border-box;
 }
 .bottom-nav .bottom-nav-inner {
-    max-width: var(--iki-nav-width);
+    max-width: none;
     margin: 0 auto;
     height: var(--iki-nav-height) !important;
-    padding: 0 var(--iki-nav-padding);
+    padding: 0;
 }
 header.main-header .header-actions {
     height: var(--iki-nav-height) !important;
@@ -110,10 +116,24 @@ header.main-header .header-actions > button.icon-btn:focus-visible,
     outline-offset: -2px;
     border-radius: 6px;
 }
-.container { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+/* Un solo ancho y margen horizontal para contenido y navegación. */
+.container {
+    width: 100%;
+    max-width: var(--iki-nav-width);
+    padding-inline: var(--iki-nav-padding);
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box;
+}
+header.main-header .header-actions {
+    --iki-nav-icon: var(--iki-header-icon);
+    --iki-nav-label-size: var(--iki-header-label-size);
+}
+header.main-header .header-actions > button.icon-btn > svg {
+    stroke-width: 2.2 !important;
+}
 .bottom-view { display: none; }
 .bottom-view.active { display: block; }
 /* En pantallas muy angostas ambos menús se ajustan de la misma forma. */
 @media (max-width: 359px) {
-    :root { --iki-nav-label-size: 9px; }
+    :root { --iki-nav-label-size: 9px; --iki-header-label-size: 9.5px; --iki-header-icon: 23px; --iki-nav-padding: 16px; }
 }
