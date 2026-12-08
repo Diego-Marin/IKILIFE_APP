@@ -42,3 +42,20 @@ header.main-header > .logo-area > .brand-name{align-self:center!important;margin
 #view-home .wt-home-title{font-size:.72rem;font-weight:500;letter-spacing:0;text-transform:none;}
 #view-home .wt-home,#view-home .home-plans-list{gap:8px;}
 #view-home .wt-home-item--done{opacity:0;}
+
+/* V11: three equal-width voice actions and split project cards. */
+.iki-compose-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;gap:8px;padding:4px 12px 12px;margin-inline:auto;width:100%;max-width:480px;box-sizing:border-box;}
+.iki-compose-actions .iki-mode-mic{width:100%;min-width:0;min-height:60px;height:60px;box-sizing:border-box;padding:8px 3px;gap:5px;border-radius:13px;border:1px solid #ffffff18;background:#ffffff05;color:#c1c9c6;transition:background .18s,border-color .18s;}
+.iki-mode-mic span{font-size:.68rem;white-space:normal;text-align:center;}
+.iki-compose-actions .iki-mode-mic[data-mode=brain]{--mic-accent:#a4cbb7;}
+.iki-compose-actions .iki-mode-mic[data-mode=mood]{--mic-accent:#ceb1c8;}
+.iki-compose-actions .iki-mode-mic[data-mode=tasks]{--mic-accent:#a5bbd5;}
+.iki-mode-mic svg{color:var(--mic-accent);}
+.iki-compose-actions .iki-mode-mic.selected,.iki-compose-actions .iki-mode-mic:hover{border-color:var(--mic-accent);color:var(--mic-accent);background:#ffffff09;}
+.iki-compose-actions .iki-mode-mic.recording{background:#923d50;border-color:#c77583;color:#fff;}.iki-mode-mic.recording svg{color:#fff;}
+#iki-dimensions .iki-dim-card{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:stretch;min-height:138px;}
+#iki-dimensions .iki-project-cover{height:auto;min-height:138px;align-self:stretch;}
+#iki-dimensions .iki-project-cover:after{background:linear-gradient(90deg,transparent 60%,#0002);}
+#iki-dimensions .iki-project-body{min-width:0;padding:13px 15px;align-content:center;gap:6px;overflow-wrap:anywhere;}
+#iki-dimensions .iki-project-body h3{font-size:.94rem;line-height:1.3;margin:0;font-weight:600;}
+@media(max-width:380px){#iki-dimensions .iki-dim-card{grid-template-columns:minmax(0,39%) minmax(0,1fr);}#iki-dimensions .iki-project-body{padding:10px;}.iki-mode-mic span{font-size:.62rem;}}
