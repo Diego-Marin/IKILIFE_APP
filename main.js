@@ -1355,18 +1355,18 @@ async function loadIdeas() {
         const dateString = dateObj.toLocaleDateString('es-CO', { month: 'short', day: 'numeric' });
         const timeString = dateObj.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 
-        const row = `
-            <li class="idea-row">
-                <div class="idea-content"
-                     onclick="editIdea(${idea.id}, '${idea.content.replace(/'/g, "\\'")}')"
-                     oncontextmenu="event.preventDefault(); deleteIdea(${idea.id})"
-                     title="Clic: Editar | Clic Derecho: Eliminar">
-                     ${idea.content}
-                </div>
-                <div class="idea-date">${dateString} - ${timeString}</div>
-            </li>
-        `;
-        listContainer.insertAdjacentHTML('beforeend', row);
+        const row = document.createElement('li');
+        row.className = 'idea-row';
+        const content = document.createElement('div');
+        content.className = 'idea-content';
+        content.textContent = idea.content;
+        content.style.whiteSpace = 'pre-wrap';
+        content.title = 'Clic: Editar | Clic Derecho: Eliminar';
+        content.onclick = () => editIdea(idea.id, idea.content);
+        content.oncontextmenu = event => { event.preventDefault(); deleteIdea(idea.id); };
+        const date = document.createElement('div');
+        date.className = 'idea-date'; date.textContent = dateString + ' - ' + timeString;
+        row.append(content, date); listContainer.append(row);
     });
 }
 
@@ -1738,17 +1738,17 @@ async function loadHomeUpcomingPlans() {
 
     const upcoming = (planes || []).filter(p => {
         const d = diasRestantes(p.plan_date);
-        return d >= 0 && d <= 2;
+        return d >= 0;
     });
 
     if (upcoming.length === 0) {
-        container.innerHTML = '<div class="top-habit-empty" style="padding:16px;">Sin planes para hoy ni los próximos 2 días 🌿</div>';
+        container.innerHTML = '<div class="top-habit-empty" style="padding:16px;">Sin próximos planes 🌿</div>';
         return;
     }
 
     let html = '<div class="home-plans-list">';
 
-    upcoming.forEach(plan => {
+    upcoming.slice(0, 5).forEach(plan => {
         const dias = diasRestantes(plan.plan_date);
         let badgeClass = 'home-plan-badge--soon';
         let badgeText = `En ${dias} días`;
@@ -1758,7 +1758,7 @@ async function loadHomeUpcomingPlans() {
         html += `
             <div class="home-plan-item" onclick="switchBottomTab('planes')" title="Ver en Pendientes">
                 <div class="home-plan-info">
-                    <div class="home-plan-title">${plan.title}</div>
+                    <div class="home-plan-title">${escapeHtml(plan.title)}</div>
                     <div class="home-plan-date">${formatearFechaPlan(plan.plan_date)}</div>
                 </div>
                 <span class="home-plan-badge ${badgeClass}">${badgeText}</span>
@@ -1767,6 +1767,7 @@ async function loadHomeUpcomingPlans() {
     });
 
     html += '</div>';
+    if(upcoming.length>5)html += `<button type="button" class="wt-btn" onclick="switchBottomTab('planes')">Ver los ${upcoming.length} planes</button>`;
     container.innerHTML = html;
 }
 

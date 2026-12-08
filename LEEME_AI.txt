@@ -1,9 +1,0 @@
-IKILIFE AI — instalación completa
-1. Guarda una copia de tu carpeta actual. Extrae este ZIP en una carpeta de prueba o sustituye los archivos de la copia, conservando cualquier archivo local adicional (p. ej. configuración no incluida en tu ZIP original).
-2. Abre index.html con Go Live. En Inicio aparece IKILIFE AI. Usa la misma cuenta de Supabase que el dictado BrainDump; el PIN existente no cambia.
-3. Pulsa Mi día y Preguntar. Si llega una respuesta y los conteos de agenda/hábitos, la función y Gemini respondieron. Si aparece HTTP 401/403, revisa sesión y JWT; HTTP 500, permisos o esquema; HTTP 502/429, modelo, clave o cuota de Gemini. No compartas tokens ni contraseñas.
-4. Si funciona, publica los archivos en GitHub Pages y prueba desde el celular. No necesitas n8n ni el PC encendido.
-
-Usa la Edge Function ikilife-ai ya desplegada; no reemplaza funciones de Supabase. No modifica datos ni guarda conversación. El asistente reutiliza la sesión del dictado; desconectar afecta ambos. El dictado de preguntas usa reconocimiento del navegador si disponible, con aviso de procesamiento externo; BrainDump conserva Azure. Los títulos se envían a Gemini solo al marcar la opción; la pregunta se envía siempre. No se garantiza coste cero: depende de cuotas/configuración.
-
-Seguridad: el PIN es un bloqueo visual. La aplicación original usa un cliente anon para sus datos; no se revisaron las políticas RLS reales ni se modificaron para no romper la app. Verificar protección de tablas antes de considerar privada la aplicación pública. No se han realizado llamadas reales ni pruebas de navegador; se comprobó sintaxis JS y estructura del ZIP.
