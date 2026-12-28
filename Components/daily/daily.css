@@ -80,3 +80,6 @@ header.main-header > .logo-area > .brand-name{align-self:center!important;margin
 
 #iki-dimensions .iki-project-body details{display:block;}
 #iki-dimensions .iki-project-body details p{margin:4px 0;}
+
+/* El hueco entre tarjetas ya lo aporta la cuadrícula de Inicio. */
+#iki-dimensions .iki-mood-card:only-child { margin-bottom: 0; }

@@ -670,9 +670,8 @@ function calcularFocoAtencion({ lovesPct, odiosPct, hayDatosEmocionales, habitos
  * ==========================================
  * EL ESPEJO DEL ALMA — RENDER
  * ==========================================
- * · Balance Mes: barra split ❤️ Positivos vs 💢 Negativos, como una
- *   competencia (ambos % suman 100, se ve quién va ganando)
- * · Hábitos Hoy: barra split ✅ Hechos (verde) vs ⬜ Pendientes (rojo)
+ * · Sentimientos del mes: porcentajes, puntos y número de registros.
+ * · Hábitos de hoy: progreso y anillo de cumplimiento.
  */
 /* ---------- Historial de meses del balance emocional ----------
    Deslizando el dedo sobre la tarjeta del balance (o con las flechas
@@ -690,30 +689,28 @@ function etiquetaMesEspejo(offset) {
     return fecha.getFullYear() === hoy.getFullYear() ? nombre : `${nombre} ${fecha.getFullYear()}`;
 }
 
-// Contenido interno de .espejo-emo-body (mes visible + barra + chips).
-function espejoEmoBodyHTML(balanceMes, offset) {
+function espejoEmoBodyHTML({ lovesPct, odiosPct, sumLoves, sumOdios, total }) {
+    if (!total) return '<p class="espejo-emo-empty">Sin registros este mes</p>';
 
+    const puntos = valor => `${valor} ${valor === 1 ? 'punto' : 'puntos'}`;
     return `
-
-                    <div class="espejo-emo-vs-row">
-                        <span class="espejo-emo-vs-side espejo-emo-vs-side--love"><strong>${balanceMes.lovesPct}%</strong><span class="espejo-emo-vs-name">❤️ Positivos</span></span>
-                        <span class="espejo-emo-month">${etiquetaMesEspejo(offset)}</span>
-                        <span class="espejo-emo-vs-side espejo-emo-vs-side--odio"><strong>${balanceMes.odiosPct}%</strong><span class="espejo-emo-vs-name">Negativos 💢</span></span>
-                    </div>
-
-                    <div class="espejo-emo-bar-track espejo-emo-bar-track--split">
-                        <div class="espejo-emo-bar-fill espejo-emo-bar-fill--love" style="width:${balanceMes.lovesPct}%;"></div>
-                        <div class="espejo-emo-bar-fill espejo-emo-bar-fill--odio" style="width:${balanceMes.odiosPct}%;"></div>
-                    </div>
-
-                    <div class="espejo-emo-stats">
-                        ${balanceMes.total > 0
-                            ? `<span class="espejo-emo-chip espejo-emo-chip--love">❤️ ${balanceMes.sumLoves} pts</span>
-                               <span class="espejo-emo-chip espejo-emo-chip--odio">💢 ${balanceMes.sumOdios} pts</span>
-                               <span class="espejo-emo-chip">${balanceMes.total} registros</span>`
-                            : '<span class="espejo-emo-chip">Sin registros</span>'}
-                    </div>
-    `;
+        <div class="espejo-emo-values">
+            <div class="espejo-emo-positive">
+                <strong>${lovesPct}%</strong> Positivos
+            </div>
+            <div class="espejo-emo-negative">
+                <strong>${odiosPct}%</strong> Negativos
+            </div>
+        </div>
+        <div class="espejo-emo-meter" aria-hidden="true">
+            ${lovesPct ? `<span class="espejo-emo-positive" style="flex-grow:${lovesPct}"></span>` : ''}
+            ${odiosPct ? `<span class="espejo-emo-negative" style="flex-grow:${odiosPct}"></span>` : ''}
+        </div>
+        <div class="espejo-emo-totals">
+            <span class="espejo-emo-positive"><span class="espejo-emo-context">Positivos, </span>${puntos(sumLoves)}</span>
+            <span>${total} ${total === 1 ? 'registro' : 'registros'}</span>
+            <span class="espejo-emo-negative"><span class="espejo-emo-context">Negativos, </span>${puntos(sumOdios)}</span>
+        </div>`;
 }
 
 async function cambiarMesEspejo(delta) {
@@ -724,11 +721,15 @@ async function cambiarMesEspejo(delta) {
     const balance = await calcularBalanceMensualLovesOdios(nuevo);
     if (req !== _espejoReq) return;
 
-    const body = document.querySelector('#espejo-alma-container .espejo-emo-body');
-    if (!body) return;
+    const card = document.querySelector('#espejo-alma-container .espejo-emo-card');
+    if (!card) return;
 
     _espejoMesOffset = nuevo;
-    body.innerHTML = espejoEmoBodyHTML(balance, nuevo);
+    card.querySelector('.espejo-emo-period').textContent = etiquetaMesEspejo(nuevo);
+    card.querySelector('[data-espejo-dir="-1"]').disabled = nuevo === -ESPEJO_MESES_ATRAS_MAX;
+    card.querySelector('[data-espejo-dir="1"]').disabled = nuevo === 0;
+    const body = card.querySelector('.espejo-emo-body');
+    body.innerHTML = espejoEmoBodyHTML(balance);
 
     // Pequeño deslizamiento de entrada según la dirección.
     body.classList.remove('espejo-emo-body--older', 'espejo-emo-body--newer');
@@ -776,15 +777,16 @@ async function loadEspejoDelAlma() {
 
     bindEspejoGestos();
     _espejoMesOffset = 0;
-    _espejoReq++;
+    const ticket = ++_espejoReq;
 
     const [balanceMes, habitosHoy] = await Promise.all([
         calcularBalanceMensualLovesOdios(0),
-        calcularHabitosHoy(),
+        IkiVida.weekSummary(),
     ]);
+    if (ticket !== _espejoReq) return;
 
     const hPctDone = habitosHoy.pct;
-    const hPctPending = 100 - habitosHoy.pct;
+
 
     // Anillo SVG para "Hábitos de hoy" (r=32 → circunferencia ≈ 201.06).
     const RADIO = 32;
@@ -792,15 +794,27 @@ async function loadEspejoDelAlma() {
     const offsetHabitos = CIRCUNFERENCIA - (hPctDone / 100) * CIRCUNFERENCIA;
 
     container.innerHTML = `
-            <div class="espejo-emo-card">
-                <div class="espejo-emo-body">${espejoEmoBodyHTML(balanceMes, 0)}</div>
-            </div>
+            <article class="espejo-emo-card" aria-labelledby="espejo-emo-title">
+                <div class="espejo-emo-head">
+                    <h2 id="espejo-emo-title">Sentimientos</h2>
+                    <div class="espejo-emo-picker" role="group" aria-label="Mes de los sentimientos">
+                        <button type="button" data-espejo-dir="-1" aria-label="Mes anterior">
+                            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                        </button>
+                        <span class="espejo-emo-period" aria-live="polite">${etiquetaMesEspejo(0)}</span>
+                        <button type="button" data-espejo-dir="1" aria-label="Mes siguiente" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="espejo-emo-body">${espejoEmoBodyHTML(balanceMes)}</div>
+            </article>
 
-            <div class="espejo-section espejo-section--habitos espejo-section--ring">
+            <button type="button" id="iv-week" class="espejo-section espejo-section--habitos espejo-section--ring" aria-expanded="false" aria-controls="iv-today">
                 <div class="espejo-habitos-texts">
-                    <div class="espejo-habitos-title">Hábitos de hoy</div>
+                    <div class="espejo-habitos-title">Hábitos en construcción</div>
                     <div class="espejo-habitos-count">
-                        <span class="espejo-habitos-count-done">${habitosHoy.done}</span>/${habitosHoy.total} completados
+                        <span class="espejo-habitos-count-done">${habitosHoy.done}</span>/${habitosHoy.total} de la meta semanal
                     </div>
                     <div class="espejo-bar-track espejo-habitos-bar-track">
                         <div class="espejo-bar-fill espejo-bar-fill--habitos" style="width:${hPctDone}%;"></div>
@@ -816,8 +830,11 @@ async function loadEspejoDelAlma() {
                         <span class="espejo-ring-pct">${hPctDone}%</span>
                     </div>
                 </div>
-            </div>
+                <svg class="iv-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="iv-today" class="iv" hidden></div>
     `;
+    IkiVida.mountToday(habitosHoy);
 }
 
 /* ==========================================

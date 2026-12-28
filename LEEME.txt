@@ -1,0 +1,30 @@
+IKI LIFE  ·  Manual de vida, Hábitos y Aprender
+
+PARA ACTUALIZAR TU APP
+
+1. Conserva una copia de la versión que usas. El paquete parte de IKILIFE-Inicio.zip.
+2. Copia el contenido de este ZIP sobre tu proyecto y conserva tus archivos extra, en especial assets/images. Las fotos originales se leen desde esa carpeta y no estaban en el ZIP de origen.
+3. Publica los archivos como de costumbre en la misma dirección que usas hoy. Si trabajas en local, utiliza tu servidor de desarrollo. Abre la aplicación y recarga la página. No necesitas ejecutar APLICAR_CAMBIOS.cmd ni volver a desplegar las funciones de voz.
+4. La actualización mantiene los cinco accesos de arriba y los cinco de abajo. Manual toma el lugar de Metas y Aprender el de Cursos.
+
+PARA EMPEZAR
+
+Abre Hábitos y toca Organizar. Pasa la barba, el champú o cualquier rutina que ya domines a «Al manual». Puedes seleccionar varias de una sola vez o dejar alguna «En pausa». Se conserva el historial en ambos casos. Al entrar por primera vez, tus hábitos actuales siguen en práctica hasta que tú los clasifiques.
+
+Si prefieres añadir una pauta al mismo tiempo, abre los tres puntos del hábito y elige «Ya lo domino». En Manual puedes anotar tu preferencia, el producto y una referencia visual. Por ejemplo, «Me gusta cómo se ve mi barba al cuarto día». Para mostrar una foto, copia el archivo en assets/images y escribe su nombre con la extensión. Las fotos que ya estaban asociadas al hábito siguen vinculadas. En Mis tableros encontrarás tus antiguas secciones de Metas.
+
+Hábitos conserva el calendario semanal. Ajusta el objetivo de 1 a 7 días en los tres puntos. Los anteriores empiezan con 7 días, los nuevos con 3, ambos editables. Toca un día de esta semana para marcarlo o corregirlo. También puedes abrir «Hábitos en construcción» en Inicio y tocar Hoy. Los días sin marcar quedan sin completar. El indicador de Inicio suma hasta la meta individual de cada hábito y excluye el Manual y las pausas. Si no hay nada en práctica, el indicador se oculta.
+
+En Aprender puedes anotar un curso, libro, habilidad o experiencia, su siguiente paso, el avance y un enlace. El progreso se actualiza a mano. En Cursos sigue tu catálogo. Abre un curso y usa «Agregar a Mi lista» para vincularlo. Ideas intercala actividades de 5, 15 o 30 minutos y elementos de tu lista. Esta selección se hace en el dispositivo.
+
+DATOS Y SINCRONIZACIÓN OPCIONAL
+
+Los registros y las imágenes de los hábitos siguen usando sus tablas de siempre. Las preferencias nuevas, las pausas, el Manual y la lista de aprendizaje se guardan en el navegador. El PIN de la app y la sesión de Diario cumplen funciones distintas.
+
+Para usar esos datos nuevos en varios dispositivos, ejecuta una vez supabase/migrations/ikilife_vida.sql en el editor SQL del proyecto principal de Supabase, el que usas con Diario. Inicia sesión con esa misma cuenta en cada dispositivo y recarga la app. La migración añade la tabla iki_vida y sus reglas de acceso. No necesitas aplicarla en el proyecto de Cursos.
+
+Cada cuenta de Diario y el modo sin sesión tienen su propia copia. Si empezaste sin sesión, abre Exportar → Manual, hábitos y aprendizaje → Descargar copia JSON antes de entrar con tu cuenta. Después de iniciar sesión, usa Restaurar copia en ese mismo lugar para incorporar tus datos. Se combinan los elementos por su última edición. El historial de hábitos se exporta aparte o dentro de la descarga completa.
+
+Cuando veas «Guardado local» o «Guardado en este navegador», conserva una copia JSON antes de limpiar el navegador, reinstalar la app o cambiar de dirección. «Sincronizado con Supabase» indica que la cuenta ya tiene su copia en la nube. La carga de hábitos y cursos sigue requiriendo conexión.
+
+La vista previa se entrega por separado. Contiene ejemplos, no se conecta a tus datos y se reinicia al recargar.

@@ -624,7 +624,8 @@
                 window.switchMetasTab(_hub);
             });
         };
-        if (typeof window.requireAuth === 'function') window.requireAuth(open);
+        if (document.getElementById('view-manual')?.classList.contains('active')) open();
+        else if (typeof window.requireAuth === 'function') window.requireAuth(open);
         else open();
     };
 })();

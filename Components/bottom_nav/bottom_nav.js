@@ -27,8 +27,8 @@
 },
         {
             id: 'movies',
-            label: 'Cine',
-            svg: '<rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line>'
+            label: 'Aprender',
+            svg: '<path d="M12 3 14.6 9.4 21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3Z"/><path d="M19 2v4m-2-2h4"/>'
         },
     ];
 
@@ -78,9 +78,7 @@
         }
 
         if (tabId === 'tracking') {
-            const activeBtn = document.querySelector('#view-tracking .camino-tab-active')
-                || document.querySelector('#view-tracking .camino-tab-btn[data-subtab]');
-            if (activeBtn) switchTrackingTab(activeBtn.dataset.subtab, activeBtn);
+            IkiVida.habits();
         }
 
         if (tabId === 'planes') {
@@ -91,7 +89,7 @@
         }
 
         if (tabId === 'movies') {
-            if (typeof loadMovies === 'function') loadMovies();
+            IkiVida.learn();
         }
 
         if (tabId === 'money') {

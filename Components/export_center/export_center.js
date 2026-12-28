@@ -82,6 +82,7 @@
             <div class="export-center-options" id="export-center-options">
                 ${optionsHTML}
             </div>
+            <button type="button" class="export-center-option" id="iv-backup"><span class="export-center-option-label">Manual, hábitos y aprendizaje</span><span>↕</span></button>
             <button type="button" class="add-habit-btn export-center-all-btn" id="export-center-all-btn">
                 ⬇️ Descargar TODO en un solo archivo
             </button>
@@ -95,8 +96,9 @@
             });
         });
 
+        document.getElementById('iv-backup').onclick=()=>window.requireAuth(IkiVida.backupDialog);
         const allBtn = content.querySelector('#export-center-all-btn');
-        allBtn.addEventListener('click', () => runExport(() => exportAllDataJSON(), allBtn));
+        allBtn.addEventListener('click', () => window.requireAuth(() => runExport(() => exportAllDataJSON(), allBtn)));
     }
 
     /**

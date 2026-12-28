@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;500;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="./Components/auth_lock/auth_lock.css">
-    <link rel="stylesheet" href="./Components/mood_tracker/mood_tracker.css">
+    <link rel="stylesheet" href="./Components/mood_tracker/mood_tracker.css?v=13">
     <link rel="stylesheet" href="./Components/finance/finance.css">
     <link rel="stylesheet" href="./Components/english/english.css">
     <link rel="stylesheet" href="./Components/loves_counter/loves_counter.css">
@@ -33,9 +33,9 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <script defer src="./pwa.js"></script>
     <link rel="stylesheet" href="./Components/bottom_nav/bottom_nav.css?v=20261207-1">
-    <link rel="stylesheet" href="./Components/life_direction/life_direction.css?v=1">
     <link rel="stylesheet" href="./Components/compass/compass.css?v=3">
-    <link rel="stylesheet" href="./Components/daily/daily.css?v=12">
+    <link rel="stylesheet" href="./Components/daily/daily.css?v=13">
+    <link rel="stylesheet" href="./Components/vida/vida.css?v=14">
 </head>
 
 <body class="dark-mode">
@@ -50,14 +50,13 @@
             </div>
 
             <div class="header-actions">
-                <button id="metas-header-btn" class="icon-btn iki-header-nav-item" onclick="openMetasBoard()" aria-label="Reglas de vida y cosas a eliminar"
-                    title="Reglas de vida / Cosas a eliminar">
+                <button id="metas-header-btn" class="icon-btn iki-header-nav-item" onclick="IkiVida.manual()" aria-label="Manual de vida" title="Manual de vida">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                         stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
                     </svg>
-                    <span class="nav-label">Metas</span>
+                    <span class="nav-label">Manual</span>
                 </button>
 
                 <button id="sentimientos-header-btn" class="icon-btn iki-header-nav-item" onclick="openSentimientos()" aria-label="Sentimientos"
@@ -107,10 +106,9 @@
             <div id="view-home" class="bottom-view active">
                 <div id="iki-home-hub" class="iki-hub">
                     <section id="iki-daily" aria-label="Registro diario inteligente"></section>
-                    <section id="iki-dimensions" aria-label="Dimensiones de vida"></section>
+                    <section id="iki-dimensions" aria-label="Estado interior" data-show-projects="false"></section>
                     <div id="iki-panel-today"></div>
                     <details class="iki-fold" id="iki-compass-fold" hidden><summary>Consultar a mi brújula</summary><section id="iki-compass" aria-label="Brújula personal"></section></details>
-                    <details class="iki-fold" hidden><summary>Mis metas y próximos pasos</summary><section id="iki-life-direction" aria-label="Mi dirección de vida"></section></details>
                 </div>
 
                 <!-- 🖼️ Imágenes motivacionales (carrusel) -->
@@ -132,7 +130,8 @@
             </div>
 
             <!-- 🌱 HÁBITOS (antes "Camino") -->
-            <div id="view-tracking" class="bottom-view">
+            <div id="view-tracking" class="bottom-view" data-life-mode="practice">
+                <div id="vida-habits" class="iv"></div>
                 <div class="camino-tabs">
                     <button class="camino-tab-btn camino-tab-active" data-subtab="cabello"
                         onclick="switchTrackingTab('cabello', this)" ondblclick="editHabitCategory('cabello')"
@@ -593,6 +592,8 @@
                 <div id="english-section"></div>
             </div>
 
+            <div id="view-manual" class="bottom-view"><div id="vida-manual" class="iv"></div></div>
+
             <!-- 🎯 REGLAS DE VIDA / 🚫 COSAS A ELIMINAR
                  Un solo botón en el header abre esta subvista; las dos
                  etiquetas separan los tableros de imágenes. -->
@@ -629,28 +630,29 @@
             </div>
 
             <!-- 🎓 CURSOS: se conservan identificadores internos para la navegación existente -->
-            <div id="view-movies" class="bottom-view" aria-label="Cursos"><div id="movies-root"></div></div>
+            <div id="view-movies" class="bottom-view" aria-label="Aprender"><div id="vida-learn" class="iv"></div><div id="movies-root" hidden></div></div>
 
         </main>
     </div>
 
-    <script defer src="main.js?v=10"></script>
+    <script defer src="main.js?v=14"></script>
     <script defer src="./Components/compass/shared_auth.js?v=3"></script>
+    <script defer src="./Components/vida/store.js?v=14"></script>
+    <script defer src="./Components/vida/vida.js?v=14"></script>
     <script defer src="./Components/brain_voice/brain_voice.js?v=20261207-3"></script>
     <script defer src="./Components/auth_lock/auth_lock.js"></script>
-    <script defer src="./Components/mood_tracker/mood_tracker.js"></script>
+    <script defer src="./Components/mood_tracker/mood_tracker.js?v=14"></script>
     <script defer src="./Components/finance/finance.js"></script>
     <script defer src="./Components/english/english.js"></script>
-    <script defer src="./Components/bottom_nav/bottom_nav.js"></script>
+    <script defer src="./Components/bottom_nav/bottom_nav.js?v=14"></script>
     <script defer src="./Components/loves_counter/loves_counter.js"></script>
-    <script defer src="./Components/vision_board/vision_board.js"></script>
-    <script defer src="./Components/export_center/export_center.js"></script>
+    <script defer src="./Components/vision_board/vision_board.js?v=14"></script>
+    <script defer src="./Components/export_center/export_center.js?v=14"></script>
 
     <script defer src="./Components/weekly_tasks/weekly_tasks.js"></script>
-    <script defer src="./Components/movies/movies.js?v=20261205-4"></script>
-    <script defer src="./Components/life_direction/life_direction.js?v=1"></script>
+    <script defer src="./Components/movies/movies.js?v=14"></script>
     <script defer src="./Components/compass/compass.js?v=4"></script>
-    <script defer src="./Components/daily/daily.js?v=12"></script>
+    <script defer src="./Components/daily/daily.js?v=14"></script>
 </body>
 
 </html>

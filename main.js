@@ -132,6 +132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadHomeUpcomingPlans();
         // Las categorías personalizadas deben estar listas antes del Espejo del Alma.
         await loadCustomHabitCategories();
+        window.IkiVida?.refresh();
         if (typeof loadEspejoDelAlma === 'function') loadEspejoDelAlma();
     } catch (error) {
         console.error("Error durante la carga de datos:", error);
@@ -500,6 +501,7 @@ function applyRemovedFixedHabitCategories() {
 async function deleteHabitCategory(subtabId) {
     const cat = HABIT_CATEGORIES[subtabId];
     if (!cat) return;
+    if (await IkiVida.hasSavedHabits(cat.tag)) return alert('Esta categoría tiene hábitos en pausa o en tu manual. Consérvala para proteger su historial.');
     if (!confirm(`¿Eliminar la pestaña "${cat.label}" y todos sus hábitos? No se puede deshacer.`)) return;
 
     if (FIXED_HABIT_CATEGORY_IDS.includes(subtabId)) {
@@ -512,6 +514,7 @@ async function deleteHabitCategory(subtabId) {
     const { data: names } = await _supabase.from('habit_logs').select('habit_name').eq('project_tag', cat.tag);
     const uniq = [...new Set((names || []).map(n => n.habit_name))];
     await _supabase.from('habit_logs').delete().eq('project_tag', cat.tag);
+    IkiVida.forget(uniq);
     if (uniq.length) await _supabase.from('habit_rule_images').delete().in('habit_name', uniq);
     invalidateHabitsCache();
 
@@ -692,13 +695,8 @@ function refreshActiveHabitsList() {
 }
 
 function _doRefreshActiveHabitsList() {
-    const activeBtn = document.querySelector('#view-tracking .camino-tab-active');
-    const sub = activeBtn ? activeBtn.dataset.subtab : null;
-
-    if (sub && HABIT_CATEGORIES[sub]) {
-        loadHabitsGroup(HABIT_CATEGORIES[sub].tag, 'list-habits-' + sub);
-    }
-    if (typeof loadEspejoDelAlma === 'function') loadEspejoDelAlma();
+    window.IkiVida?.refresh();
+    if (document.getElementById('view-home')?.classList.contains('active')) loadEspejoDelAlma();
 }
 
 /**
@@ -773,7 +771,7 @@ async function seedDefaultHabitsOnce(tag) {
 }
 
 async function loadHabitCategory(tag, containerId) {
-    await seedDefaultHabitsOnce(tag);
+    // Abrir una categoría no crea hábitos.
     await loadHabitsGroup(tag, containerId);
 }
 
@@ -915,6 +913,7 @@ async function editHabit(oldName) {
     if (!newName || newName.trim() === "" || newName.trim() === cleanOld) return;
 
     const updatedName = newName.trim();
+    if (await IkiVida.nameTaken(updatedName, oldName)) return alert('Ya tienes un hábito con ese nombre.');
 
     const { error } = await _supabase
         .from('habit_logs')
@@ -928,6 +927,7 @@ async function editHabit(oldName) {
         return;
     }
 
+    IkiVida.rename(oldName, updatedName);
     // Mantiene la imagen asociada al renombrar el hábito.
     await _supabase.from('habit_rule_images').update({ habit_name: updatedName }).eq('habit_name', oldName);
 
@@ -949,6 +949,7 @@ async function deleteHabit(name) {
     }
 
     await _supabase.from('habit_rule_images').delete().eq('habit_name', name);
+    IkiVida.forget([name]);
 
     refreshActiveHabitsList();
 }
@@ -1147,6 +1148,7 @@ async function exportSupabaseTablesJSON(tablas, etiqueta) {
             }
         }));
 
+        if (tablas === TABLAS_EXPORTABLES) resultado.iki_vida = IkiVida.backup();
         const payload = {
             app: 'IKILIFE',
             categoria: etiqueta,
@@ -1245,10 +1247,7 @@ function switchTrackingTab(subtab, btn) {
     const target = document.getElementById('tracking-' + subtab);
     if (target) target.classList.remove('hidden');
 
-    // Categorías de hábitos diarios, fijas o personalizadas (cada una
-    // trae una lista de hábitos por defecto la primera vez que se abre
-    // — ver DEFAULT_HABITS_BY_TAG — salvo las personalizadas, que
-    // empiezan vacías).
+    // Abrir una categoría solo consulta los hábitos que ya existen.
     if (HABIT_CATEGORIES[subtab]) {
         loadHabitCategory(HABIT_CATEGORIES[subtab].tag, 'list-habits-' + subtab);
     }
@@ -2200,19 +2199,17 @@ async function fetchHabitsRawData(datesOfWeek) {
         return _habitsRawCache;
     }
 
-    const [allHabitsRes, weekLogsRes, ruleImagesRes] = await Promise.all([
+    const [allHabitsRes, ruleImagesRes] = await Promise.all([
         fetchAllRows('habit_logs', 'habit_name, project_tag, log_date, is_completed'),
-        _supabase.from('habit_logs').select('*').gte('log_date', datesOfWeek[0]).lte('log_date', datesOfWeek[6]),
         _supabase.from('habit_rule_images').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
     ]);
 
     if (allHabitsRes.error) { console.error(allHabitsRes.error.message); return null; }
-    if (weekLogsRes.error) { console.error(weekLogsRes.error.message); return null; }
     if (ruleImagesRes.error) console.error(ruleImagesRes.error.message);
 
     const result = {
         allHabitsData: allHabitsRes.data || [],
-        weekLogs: weekLogsRes.data || [],
+        weekLogs: (allHabitsRes.data || []).filter(row => datesOfWeek.includes(row.log_date)),
         ruleImages: ruleImagesRes.data || [],
         weekKey,
         ts: now,
@@ -2242,11 +2239,12 @@ async function loadHabitsGroup(tag, containerId) {
 
     // Días únicos cumplidos por hábito (un Set evita contar duplicados)
     const monthPrefix = formatDateLocal(today).slice(0, 7); // "AAAA-MM"
-    const doneDates = {};
+    const todayKey = formatDateLocal(today);
+    const doneDates = Object.create(null);
     allHabitsData.forEach(l => {
-        if (l.is_completed) (doneDates[l.habit_name] = doneDates[l.habit_name] || new Set()).add(l.log_date);
+        if (l.is_completed && l.log_date && l.log_date <= todayKey) (doneDates[l.habit_name] = doneDates[l.habit_name] || new Set()).add(l.log_date);
     });
-    const habitStats = {};
+    const habitStats = Object.create(null);
     Object.entries(doneDates).forEach(([name, set]) => {
         habitStats[name] = {
             total: set.size,
@@ -2256,7 +2254,7 @@ async function loadHabitsGroup(tag, containerId) {
 
     const uniqueHabits = [...new Set(
         allHabitsData
-            .filter(h => resolveHabitTag(h.habit_name, h.project_tag) === tag.toUpperCase())
+            .filter(h => IkiVida.active(h.habit_name) && resolveHabitTag(h.habit_name, h.project_tag) === tag.toUpperCase())
             .map(h => h.habit_name)
     )].sort();
 
@@ -2265,11 +2263,11 @@ async function loadHabitsGroup(tag, containerId) {
     listContainer.innerHTML = '';
 
     if (uniqueHabits.length === 0) {
-        listContainer.innerHTML = `<li style="padding:16px; color:var(--text-muted); text-align:center;">No hay hábitos en <strong>${tag}</strong>.<br>Agrega uno con #${tag}.</li>`;
+        listContainer.innerHTML = `<li style="padding:16px; color:var(--text-muted); text-align:center;">Aún no hay hábitos en práctica en esta categoría.</li>`;
         return;
     }
 
-    const rulesByHabit = {};
+    const rulesByHabit = Object.create(null);
     _habitRulesById = {};
     raw.ruleImages.forEach(r => {
         (rulesByHabit[r.habit_name] = rulesByHabit[r.habit_name] || []).push(r);
@@ -2293,55 +2291,7 @@ async function loadHabitsGroup(tag, containerId) {
 }
 
 function renderHabitCard(habitName, listContainer, datesOfWeek, currentDay, dayLabels, weekLogs, rules, tag, stats) {
-    const { month = 0, total = 0 } = stats || {};
-    let daysHTML = '';
-    let streakCount = 0;
-    let isDoneToday = true;
-    datesOfWeek.forEach((dateStr, idx) => {
-        const isDone = isHabitDoneOnDate(weekLogs, habitName, dateStr);
-        if (isDone) streakCount++;
-        const isToday = idx + 1 === currentDay;
-        const isFuture = idx + 1 > currentDay;
-        if (isToday) isDoneToday = isDone;
-        daysHTML += `<button type="button" class="habit-day-chip${isDone ? ' habit-day-chip--done' : ''}${isToday ? ' habit-day-chip--today' : ''}${isFuture ? ' habit-day-chip--future' : ''}" ${isFuture ? 'disabled' : `onclick="toggleHabit(this, '${habitName.replace(/'/g, "\\'")}', '${dateStr}', ${isDone}, '${tag}')"`}>${dayLabels[idx]}</button>`;
-    });
-
-    const habitNameEscaped = habitName.replace(/'/g, "\\'");
-    const MIN_RULE_SLOTS = 3;
-
-    const tilesHTML = rules.map(r => `
-        <div class="habit-rule">
-            <div class="habit-rule-media">
-                <img src="assets/images/${escapeHtml(r.image_filename)}" class="habit-rule-img" loading="lazy" decoding="async" onerror="handleHabitImgFallback(this)" onclick="editHabitRuleImage(${r.id})" title="Clic para cambiar la imagen">
-                <button type="button" class="habit-rule-del" onclick="deleteHabitRule(${r.id})" aria-label="Quitar imagen" title="Quitar">×</button>
-            </div>
-            <span class="habit-rule-title${r.title ? '' : ' habit-rule-title--empty'}" onclick="editHabitRuleTitle(${r.id})" title="Clic para editar el título">${r.title ? escapeHtml(r.title) : 'Sin título'}</span>
-        </div>`).join('');
-
-    const placeholdersHTML = Array.from({ length: Math.max(0, MIN_RULE_SLOTS - rules.length) }, () => `
-        <div class="habit-rule habit-rule--empty" onclick="addHabitRule('${habitNameEscaped}')" role="button" title="Agregar imagen / micro regla">
-            <div class="habit-rule-media habit-rule-media--empty">+</div>
-            <span class="habit-rule-title habit-rule-title--empty">Regla</span>
-        </div>`).join('');
-
-    const addTileHTML = rules.length >= MIN_RULE_SLOTS
-        ? `<button type="button" class="habit-rule-add" onclick="addHabitRule('${habitNameEscaped}')" aria-label="Agregar imagen / micro regla" title="Agregar imagen / micro regla">+</button>`
-        : '';
-
-    const card = `
-        <li class="habit-card" oncontextmenu="event.preventDefault(); deleteHabit('${habitNameEscaped}')" title="Clic derecho para eliminar">
-            <div class="habit-rules" aria-label="Micro reglas e imágenes de referencia">${tilesHTML}${placeholdersHTML}${addTileHTML}</div>
-            <div class="habit-card-info">
-                <div class="habit-card-top">
-                    <span class="habit-card-name" onclick="editHabit('${habitNameEscaped}')" title="Clic para editar">${cleanHabitName(habitName)}</span>
-                    <span class="habit-card-streak">${streakCount}/7</span>
-                </div>
-                <div class="habit-day-row">${daysHTML}</div>
-                <div class="habit-card-counter" title="${total} días cumplidos en total"><span class="habit-counter-month">${month}</span> este mes · ${total} total</div>
-            </div>
-        </li>
-    `;
-    listContainer.insertAdjacentHTML('beforeend', card);
+    IkiVida.categoryCard(habitName, listContainer, datesOfWeek, weekLogs, rules, tag, stats);
 }
 
 async function addHabitForTag(tag) {
@@ -2349,6 +2299,7 @@ async function addHabitForTag(tag) {
     if (!name || name.trim() === "") return;
     // La categoría vive SOLO en la columna project_tag; el nombre queda limpio (sin #TAG).
     const habitName = name.trim();
+    if (await IkiVida.nameTaken(habitName)) return alert('Ese hábito ya existe. Revisa también En pausa y Manual.');
     const upperTag = tag.toUpperCase();
     const todayStr = formatDateLocal(new Date());
     const { error } = await _supabase.from('habit_logs').insert([{
@@ -2361,8 +2312,8 @@ async function addHabitForTag(tag) {
         alert("Error al guardar: " + error.message);
     } else {
         invalidateHabitsCache();
-        const sub = Object.keys(HABIT_CATEGORIES).find(key => HABIT_CATEGORIES[key].tag === upperTag);
-        if (sub) loadHabitsGroup(upperTag, 'list-habits-' + sub);
+
+        refreshActiveHabitsList();
     }
 }
 
@@ -2556,6 +2507,8 @@ function closeHeaderView(viewId) {
 
     const target = document.getElementById(_headerViewPrev[viewId] || 'view-home');
     if (target) target.classList.add('active');
+    if (target?.id === 'view-tracking' || target?.id === 'view-manual') window.IkiVida?.refresh();
+    if (target?.id === 'view-home') loadEspejoDelAlma();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

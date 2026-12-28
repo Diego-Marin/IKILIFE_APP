@@ -166,21 +166,31 @@
                     <button type="button" class="mv-x" data-mv-act="close-series" aria-label="Cerrar">✕</button>
                 </header>
                 ${m.description ? `<p class="mv-desc">${esc(m.description)}</p>` : ''}
+                <button type="button" class="iv-course-add" data-to-list>Agregar a Mi lista</button>
                 <div class="mv-body"><div class="mv-msg">Cargando clases…</div></div>
             </div>`;
 
         el.addEventListener('click', (e) => {
             if (e.target === el || e.target.closest('[data-mv-act="close-series"]')) return closeSeries();
+            if (e.target.closest('[data-to-list]')) {
+                const count = _episodes[m.id]?.length || 1;
+                closeSeries();
+                IkiVida.addCourse(m, count);
+                return;
+            }
             if (e.target.closest('[data-mv-direct]')) return openPlayer({ title: m.title, driveFileId: m.driveFileId, videoUrl: m.videoUrl, subtitleUrl: m.subtitleUrl });
             const ep = e.target.closest('[data-mv-ep]');
             if (ep) playEpisode(ep.dataset.mvEp);
         });
 
+        const add = el.querySelector('[data-to-list]');
+        add.textContent = IkiVida.hasCourse(m.id) ? 'Ver en Mi lista' : 'Agregar a Mi lista';
         document.body.appendChild(el);
         _seriesEl = el;
         lockScroll();
 
         if (!_episodes[m.id]) {
+            add.disabled = !IkiVida.hasCourse(m.id);
             const { data, error } = await db().from('episodes').select(EPISODE_COLUMNS)
                 .eq('series_id', m.id)
                 .order('season', { ascending: true })
@@ -191,6 +201,7 @@
                 return;
             }
             _episodes[m.id] = (data || []).map(mapEpisode);
+            add.disabled = false;
         }
         renderEpisodes();
     }
@@ -393,43 +404,13 @@
         else if (_seriesEl) closeSeries();
     });
 
-    /* El menú inferior lo monta bottom_nav.js. Conservamos su botón, ruta y listeners. */
-    function syncCoursesNavigation() {
-        const items = [...document.querySelectorAll('.bottom-nav .bottom-nav-item')];
-        const button = items.find(el => {
-            const label = (el.querySelector('.nav-label')?.textContent || el.textContent || '').trim();
-            const route = [el.id, el.dataset.view, el.dataset.tab, el.dataset.target, el.getAttribute('onclick')].join(' ');
-            return /^(cine|películas|peliculas|cursos)$/i.test(label) || /movies/i.test(route);
-        }) || (items.length === 5 ? items[4] : null);
-        if (!button) return;
-        let label = button.querySelector('.nav-label');
-        if (!label) {
-            label = document.createElement('span');
-            label.className = 'nav-label';
-            button.append(label);
-        }
-        if (label.textContent !== 'Cursos') label.textContent = 'Cursos';
-        if (button.getAttribute('aria-label') !== 'Cursos') button.setAttribute('aria-label', 'Cursos');
-        if (button.title !== 'Cursos') button.title = 'Cursos';
-        if (!button.querySelector('svg[data-courses-icon]')) {
-            const icon = '<svg data-courses-icon="1" class="nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></svg>';
-            const old = button.querySelector('svg');
-            if (old) old.outerHTML = icon;
-            else button.insertAdjacentHTML('afterbegin', icon);
-        }
-    }
-    function initNavigation() {
-        syncCoursesNavigation();
-        const observer = new MutationObserver(records => {
-            if (records.some(r => {
-                const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
-                return el?.closest('.bottom-nav') || [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches('.bottom-nav') || n.querySelector('.bottom-nav')));
-            })) syncCoursesNavigation();
-        });
-        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
     window.loadMovies = load;
     window.loadCourses = load;
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNavigation, {once: true});
-    else initNavigation();
+    window.openIkiCourse = async function(id) {
+        await load();
+        const course = _movies.find(m => String(m.id) === String(id));
+        if (!course) return false;
+        await openSeries(course);
+        return true;
+    };
 })();

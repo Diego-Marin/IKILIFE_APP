@@ -290,184 +290,184 @@
     }
 }
 
-/* ==========================================
-   ESPEJO DEL ALMA — BALANCE EMOCIONAL (.espejo-emo-card)
-   ==========================================
-   Rediseño: fondo con brillo rosa (Positivos, izquierda) y rojo
-   (Negativos, derecha) que refleja la barra partida; porcentajes
-   grandes alineados a su lado; selector de mes en píldora; barra
-   con segmentos separados; chips como mini-tarjetas.
-   Estas reglas se cargan DESPUÉS de styles.css y lo sobrescriben.
-   ========================================== */
-.espejo-emo-card {
-    position: relative;
+/* Inicio · Sentimientos del mes */
+#view-home .espejo-emo-card {
+    --emo-positive: #dfbddc;
+    --emo-negative: #efaa9f;
+    --emo-muted: #bcb3c3;
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border: 1px solid rgba(206, 177, 200, .34);
+    border-radius: 16px;
+    background: linear-gradient(120deg, rgba(186, 145, 189, .17), rgba(186, 145, 189, .04)), var(--white);
+    box-shadow: inset 0 1px 0 #f4d4ff0d, 0 5px 18px #0001;
     overflow: hidden;
-    margin-bottom: 12px;
-    padding: 14px 16px 16px;
-    border-radius: 18px;
-    border: 1px solid rgba(185, 139, 162, 0.22);
-    background:
-        radial-gradient(120% 100% at 0% 0%, rgba(185, 139, 162, 0.16) 0%, transparent 60%),
-        radial-gradient(120% 100% at 100% 100%, rgba(196, 104, 95, 0.12) 0%, transparent 60%),
-        var(--white);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     touch-action: pan-y;
     -webkit-user-select: none;
     user-select: none;
-}
-
-.espejo-emo-body {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/* ---------- Porcentajes: Positivos ← → Negativos ---------- */
-.espejo-emo-vs-row {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: end;
-    gap: 8px;
-}
-
-/* Mes visible (se cambia deslizando la tarjeta). */
-.espejo-emo-month {
-    padding-bottom: 5px;
-    text-align: center;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-.espejo-emo-vs-side {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    line-height: 1.1;
-}
-
-.espejo-emo-vs-side--odio {
-    align-items: flex-end;
-    text-align: right;
-}
-
-.espejo-emo-vs-side strong {
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.5px;
     font-variant-numeric: tabular-nums;
 }
 
-.espejo-emo-vs-side--love strong {
-    color: #B98BA2;
+.espejo-emo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
 }
 
-.espejo-emo-vs-side--odio strong {
-    color: #C4685F;
-}
-
-.espejo-emo-vs-name {
-    font-size: 0.72rem;
+#espejo-emo-title {
+    color: var(--text-dark);
+    font-size: 1rem;
     font-weight: 700;
-    color: var(--text-muted);
-    white-space: nowrap;
+    line-height: 1.2;
 }
 
-/* ---------- Barra partida ---------- */
-.espejo-emo-bar-track {
-    width: 100%;
-    height: 12px;
+.espejo-emo-picker {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ffffff24;
+    background: #ffffff08;
     border-radius: 999px;
-    overflow: hidden;
-    background-color: rgba(255, 255, 255, 0.07);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    max-width: 100%;
+    color: #e8deec;
 }
 
-.espejo-emo-bar-track--split {
+.espejo-emo-period {
+    text-align: center;
+    font-size: .75rem;
+    line-height: 1.35;
+    font-weight: 500;
+    min-width: 6em;
+    padding-inline: 4px;
+}
+
+.espejo-emo-picker button {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    width: 32px;
+    flex-shrink: 0;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+}
+
+.espejo-emo-picker svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.espejo-emo-picker button:disabled {
+    opacity: .3;
+    cursor: default;
+}
+
+.espejo-emo-card .espejo-emo-picker button:focus-visible {
+    outline: 2px solid var(--emo-positive);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .espejo-emo-picker button:enabled:hover { background: #ffffff14; }
+}
+
+.espejo-emo-card .espejo-emo-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.espejo-emo-positive { --emo-color: var(--emo-positive); }
+.espejo-emo-negative { --emo-color: var(--emo-negative); }
+
+.espejo-emo-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    font-weight: 500;
+    font-size: .8rem;
+    color: #ddd6e0;
+}
+
+.espejo-emo-values > div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 7px;
+}
+
+.espejo-emo-values .espejo-emo-negative { flex-direction: row-reverse; }
+
+.espejo-emo-values strong {
+    line-height: 1.1;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    color: var(--emo-color);
+}
+
+.espejo-emo-meter {
     display: flex;
     gap: 3px;
+    height: 6px;
 }
 
-.espejo-emo-bar-fill {
-    height: 100%;
-    flex-shrink: 1;
-    border-radius: 999px;
-    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+.espejo-emo-meter > span {
+    flex-basis: 0;
+    border-radius: 4px;
+    background: var(--emo-color);
 }
 
-/* Un lado en 0% no deja hueco de separación. */
-.espejo-emo-bar-fill[style*="width:0%"] {
-    margin-left: -3px;
-}
+.espejo-emo-meter .espejo-emo-positive { background: linear-gradient(90deg, #aa82ae, var(--emo-positive)); }
+.espejo-emo-meter .espejo-emo-negative { background: linear-gradient(90deg, var(--emo-negative), #ca807b); }
 
-.espejo-emo-bar-fill--love {
-    background: linear-gradient(90deg, #B98BA2, #B98BA2);
-}
-
-.espejo-emo-bar-fill--odio {
-    background: linear-gradient(90deg, #C4685F, #C4685F);
-}
-
-/* ---------- Chips (puntos / registros) ---------- */
-.espejo-emo-stats {
-    display: flex;
-    gap: 6px;
-}
-
-.espejo-emo-chip {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 7px 8px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.04);
-    color: var(--text-muted);
-    font-size: 0.7rem;
-    font-weight: 700;
+.espejo-emo-totals {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 5px;
+    color: var(--emo-muted);
+    font-size: .76rem;
+    line-height: 1.4;
     text-align: center;
-    white-space: nowrap;
+}
+
+.espejo-emo-totals .espejo-emo-positive { text-align: left; color: var(--emo-positive); }
+.espejo-emo-totals .espejo-emo-negative { text-align: right; color: var(--emo-negative); }
+
+.espejo-emo-context {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    text-overflow: ellipsis;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.espejo-emo-chip--love {
-    color: #B98BA2;
-    border-color: rgba(185, 139, 162, 0.28);
-    background-color: rgba(185, 139, 162, 0.1);
+.espejo-emo-empty {
+    color: var(--emo-muted);
+    font-size: .86rem;
+    line-height: 1.55;
 }
 
-.espejo-emo-chip--odio {
-    color: #C4685F;
-    border-color: rgba(196, 104, 95, 0.28);
-    background-color: rgba(196, 104, 95, 0.1);
+@media (max-width: 374px) {
+    #view-home .espejo-emo-card { padding-inline: 12px; }
+    .espejo-emo-period { min-width: 0; font-size: .72rem; line-height: 1.2; }
+    .espejo-emo-values { font-size: .74rem; }
+    .espejo-emo-values strong { font-size: 1.27rem; }
+    .espejo-emo-totals { font-size: .7rem; }
 }
 
-/* Estado vacío ("Sin registros"): ocupa todo el ancho, discreto. */
-.espejo-emo-chip:only-child {
-    border-style: dashed;
-    background-color: transparent;
-}
-
-@media (max-width: 380px) {
-    .espejo-emo-card {
-        padding: 12px 12px 14px;
-    }
-    .espejo-emo-vs-side strong {
-        font-size: 1.7rem;
-    }
-    .espejo-emo-chip {
-        font-size: 0.64rem;
-        padding: 6px 4px;
-    }
+@media (max-width: 310px) {
+    .espejo-emo-head { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .espejo-emo-bar-fill,
-    .espejo-emo-vs-side strong,
     .mood-chip,
     .mood-save-btn {
         transition: none;
