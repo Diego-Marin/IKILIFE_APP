@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;500;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="./Components/auth_lock/auth_lock.css">
-    <link rel="stylesheet" href="./Components/mood_tracker/mood_tracker.css?v=13">
+    <link rel="stylesheet" href="./Components/mood_tracker/mood_tracker.css?v=17">
     <link rel="stylesheet" href="./Components/finance/finance.css">
     <link rel="stylesheet" href="./Components/english/english.css">
     <link rel="stylesheet" href="./Components/loves_counter/loves_counter.css">
@@ -22,7 +22,6 @@
     <link rel="stylesheet" href="./Components/export_center/export_center.css">
     <link rel="stylesheet" href="./Components/home_slides/home_slides.css">
     <link rel="stylesheet" href="./Components/weekly_tasks/weekly_tasks.css">
-    <link rel="stylesheet" href="./Components/movies/movies.css?v=20261205-4">
     <link rel="preconnect" href="https://pgawswfurouzstkapwby.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="./theme_minimal.css">
@@ -35,7 +34,7 @@
     <link rel="stylesheet" href="./Components/bottom_nav/bottom_nav.css?v=20261207-1">
     <link rel="stylesheet" href="./Components/compass/compass.css?v=3">
     <link rel="stylesheet" href="./Components/daily/daily.css?v=13">
-    <link rel="stylesheet" href="./Components/vida/vida.css?v=14">
+    <link rel="stylesheet" href="./Components/vida/vida.css?v=17">
 </head>
 
 <body class="dark-mode">
@@ -50,7 +49,7 @@
             </div>
 
             <div class="header-actions">
-                <button id="metas-header-btn" class="icon-btn iki-header-nav-item" onclick="IkiVida.manual()" aria-label="Manual de vida" title="Manual de vida">
+                <button id="metas-header-btn" class="icon-btn iki-header-nav-item" onclick="openMetasBoard()" aria-label="Manual de vida" title="Manual de vida">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                         stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
@@ -132,154 +131,6 @@
             <!-- 🌱 HÁBITOS (antes "Camino") -->
             <div id="view-tracking" class="bottom-view" data-life-mode="practice">
                 <div id="vida-habits" class="iv"></div>
-                <div class="camino-tabs">
-                    <button class="camino-tab-btn camino-tab-active" data-subtab="cabello"
-                        onclick="switchTrackingTab('cabello', this)" ondblclick="editHabitCategory('cabello')"
-                        title="Doble clic para editar nombre/emoji">
-                        <span class="camino-tab-icon">✂️</span>
-                        <span class="camino-tab-label">CABELLO</span>
-                    </button>
-                    <button class="camino-tab-btn" data-subtab="sexualidad"
-                        onclick="switchTrackingTab('sexualidad', this)" ondblclick="editHabitCategory('sexualidad')"
-                        title="Doble clic para editar nombre/emoji">
-                        <span class="camino-tab-icon">🔥</span>
-                        <span class="camino-tab-label">SEXUALIDAD</span>
-                    </button>
-                    <button class="camino-tab-btn" data-subtab="piel" onclick="switchTrackingTab('piel', this)"
-                        ondblclick="editHabitCategory('piel')" title="Doble clic para editar nombre/emoji">
-                        <span class="camino-tab-icon">🧴</span>
-                        <span class="camino-tab-label">PIEL</span>
-                    </button>
-                    <button class="camino-tab-btn" data-subtab="cuerpo" onclick="switchTrackingTab('cuerpo', this)"
-                        ondblclick="editHabitCategory('cuerpo')" title="Doble clic para editar nombre/emoji">
-                        <span class="camino-tab-icon">💪</span>
-                        <span class="camino-tab-label">CUERPO</span>
-                    </button>
-                    <button class="camino-tab-btn" data-subtab="dinero" onclick="switchTrackingTab('dinero', this)"
-                        ondblclick="editHabitCategory('dinero')" title="Doble clic para editar nombre/emoji">
-                        <span class="camino-tab-icon">💰</span>
-                        <span class="camino-tab-label">DINERO</span>
-                    </button>
-                    <button class="camino-tab-btn" data-subtab="saludemocional"
-                        onclick="switchTrackingTab('saludemocional', this)" ondblclick="editHabitCategory('saludemocional')"
-                        title="Doble clic para editar nombre/emoji">
-                        <span class="camino-tab-icon">🕊️</span>
-                        <span class="camino-tab-label">SALUD EMOCIONAL</span>
-                    </button>
-                    <button type="button" class="camino-tab-btn camino-tab-btn--add" id="camino-add-category-btn"
-                        onclick="addCustomHabitCategory()" title="Crear una nueva lista de hábitos">
-                        <span class="camino-tab-icon">➕</span>
-                        <span class="camino-tab-label">NUEVA LISTA</span>
-                    </button>
-                </div>
-
-                <!-- CABELLO -->
-                <div id="tracking-cabello" class="tracking-subview">
-                    <section class="category" style="border:none;">
-                        <div
-                            style="display:flex; justify-content:flex-start; align-items:center; padding: 8px 16px 4px;">
-                            <button type="button" class="icon-btn" onclick="addHabitForTag('CABELLO')"
-                                aria-label="Agregar hábito de Cabello" title="Agregar hábito de Cabello">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <ul id="list-habits-cabello" class="habits-list"></ul>
-                    </section>
-                </div>
-
-                <!-- SEXUALIDAD -->
-                <div id="tracking-sexualidad" class="tracking-subview hidden">
-                    <section class="category" style="border:none;">
-                        <div
-                            style="display:flex; justify-content:flex-start; align-items:center; padding: 8px 16px 4px;">
-                            <button type="button" class="icon-btn" onclick="addHabitForTag('SEXUALIDAD')"
-                                aria-label="Agregar hábito de Sexualidad" title="Agregar hábito de Sexualidad">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <ul id="list-habits-sexualidad" class="habits-list"></ul>
-                    </section>
-                </div>
-
-                <!-- PIEL / ROSTRO -->
-                <div id="tracking-piel" class="tracking-subview hidden">
-                    <section class="category" style="border:none;">
-                        <div
-                            style="display:flex; justify-content:flex-start; align-items:center; padding: 8px 16px 4px;">
-                            <button type="button" class="icon-btn" onclick="addHabitForTag('PIEL')"
-                                aria-label="Agregar hábito de Piel" title="Agregar hábito de Piel">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <ul id="list-habits-piel" class="habits-list"></ul>
-                    </section>
-                </div>
-
-                <!-- CUERPO -->
-                <div id="tracking-cuerpo" class="tracking-subview hidden">
-                    <section class="category" style="border:none;">
-                        <div
-                            style="display:flex; justify-content:flex-start; align-items:center; padding: 8px 16px 4px;">
-                            <button type="button" class="icon-btn" onclick="addHabitForTag('CUERPO')"
-                                aria-label="Agregar hábito de Cuerpo" title="Agregar hábito de Cuerpo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <ul id="list-habits-cuerpo" class="habits-list"></ul>
-                    </section>
-                </div>
-
-                <!-- DINERO -->
-                <div id="tracking-dinero" class="tracking-subview hidden">
-                    <section class="category" style="border:none;">
-                        <div
-                            style="display:flex; justify-content:flex-start; align-items:center; padding: 8px 16px 4px;">
-                            <button type="button" class="icon-btn" onclick="addHabitForTag('DINERO')"
-                                aria-label="Agregar hábito de Dinero" title="Agregar hábito de Dinero">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <ul id="list-habits-dinero" class="habits-list"></ul>
-                    </section>
-                </div>
-
-                <!-- SALUD EMOCIONAL -->
-                <div id="tracking-saludemocional" class="tracking-subview hidden">
-                    <section class="category" style="border:none;">
-                        <div
-                            style="display:flex; justify-content:flex-start; align-items:center; padding: 8px 16px 4px;">
-                            <button type="button" class="icon-btn" onclick="addHabitForTag('BIENESTAR')"
-                                aria-label="Agregar hábito de Salud emocional" title="Agregar hábito de Salud emocional">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <ul id="list-habits-saludemocional" class="habits-list"></ul>
-                    </section>
-                </div>
             </div>
 
             <!-- 📅 PLANES -->
@@ -592,21 +443,17 @@
                 <div id="english-section"></div>
             </div>
 
-            <div id="view-manual" class="bottom-view"><div id="vida-manual" class="iv"></div></div>
 
             <!-- 🎯 REGLAS DE VIDA / 🚫 COSAS A ELIMINAR
                  Un solo botón en el header abre esta subvista; las dos
                  etiquetas separan los tableros de imágenes. -->
             <div id="view-vision-board" class="bottom-view">
-                <div style="display:flex; justify-content:flex-start; padding: 0 0 8px;">
-                    <button type="button" class="icon-btn" onclick="closeHeaderView('view-vision-board')" aria-label="Volver"
-                        title="Volver">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                            <polyline points="12 19 5 12 12 5"></polyline>
-                        </svg>
-                    </button>
+                <div class="iv">
+                    <div class="iv-head">
+                        <h2><button type="button" class="iv-btn iv-icon" onclick="closeHeaderView('view-vision-board')" aria-label="Volver">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+                        </button>Mis tableros</h2>
+                    </div>
                 </div>
                 <div class="camino-tabs camino-tabs--2 metas-hub-tabs">
                     <button type="button" class="camino-tab-btn camino-tab-active" data-metas-tab="vision"
@@ -629,30 +476,29 @@
                 </div>
             </div>
 
-            <!-- 🎓 CURSOS: se conservan identificadores internos para la navegación existente -->
-            <div id="view-movies" class="bottom-view" aria-label="Aprender"><div id="vida-learn" class="iv"></div><div id="movies-root" hidden></div></div>
-
+            <div id="view-learn" class="bottom-view" aria-label="Aprender">
+                <div id="vida-learn" class="iv"></div>
+            </div>
         </main>
     </div>
 
-    <script defer src="main.js?v=14"></script>
+    <script defer src="main.js?v=15"></script>
     <script defer src="./Components/compass/shared_auth.js?v=3"></script>
-    <script defer src="./Components/vida/store.js?v=14"></script>
-    <script defer src="./Components/vida/vida.js?v=14"></script>
+    <script defer src="./Components/vida/store.js?v=17"></script>
+    <script defer src="./Components/vida/vida.js?v=17"></script>
     <script defer src="./Components/brain_voice/brain_voice.js?v=20261207-3"></script>
     <script defer src="./Components/auth_lock/auth_lock.js"></script>
-    <script defer src="./Components/mood_tracker/mood_tracker.js?v=14"></script>
+    <script defer src="./Components/mood_tracker/mood_tracker.js?v=17"></script>
     <script defer src="./Components/finance/finance.js"></script>
     <script defer src="./Components/english/english.js"></script>
-    <script defer src="./Components/bottom_nav/bottom_nav.js?v=14"></script>
+    <script defer src="./Components/bottom_nav/bottom_nav.js?v=15"></script>
     <script defer src="./Components/loves_counter/loves_counter.js"></script>
-    <script defer src="./Components/vision_board/vision_board.js?v=14"></script>
-    <script defer src="./Components/export_center/export_center.js?v=14"></script>
+    <script defer src="./Components/vision_board/vision_board.js?v=15"></script>
+    <script defer src="./Components/export_center/export_center.js?v=15"></script>
 
     <script defer src="./Components/weekly_tasks/weekly_tasks.js"></script>
-    <script defer src="./Components/movies/movies.js?v=14"></script>
     <script defer src="./Components/compass/compass.js?v=4"></script>
-    <script defer src="./Components/daily/daily.js?v=14"></script>
+    <script defer src="./Components/daily/daily.js?v=15"></script>
 </body>
 
 </html>

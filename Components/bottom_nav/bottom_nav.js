@@ -26,7 +26,7 @@
     svg: '<line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>'
 },
         {
-            id: 'movies',
+            id: 'learn',
             label: 'Aprender',
             svg: '<path d="M12 3 14.6 9.4 21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3Z"/><path d="M19 2v4m-2-2h4"/>'
         },
@@ -88,7 +88,7 @@
             if (typeof loadTareas === 'function') loadTareas();
         }
 
-        if (tabId === 'movies') {
+        if (tabId === 'learn') {
             IkiVida.learn();
         }
 

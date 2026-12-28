@@ -43,7 +43,7 @@
  *   ALTER TABLE odio_meta_images   ADD COLUMN IF NOT EXISTS title text;
  *
  * Usa _supabase, handleImgFallback, openHeaderView (main.js) y
- * requireAuth (auth_lock.js): cargar después de ellos.
+ * las tablas de imágenes existentes.
  */
 (function () {
     'use strict';
@@ -167,8 +167,8 @@
         add.type = 'button';
         add.className = 'camino-tab-btn camino-tab-btn--add';
         add.dataset.act = 'add-tab';
-        add.title = 'Nueva pestaña';
-        add.setAttribute('aria-label', 'Nueva pestaña');
+        add.title = 'Nuevo tablero';
+        add.setAttribute('aria-label', 'Nuevo tablero');
         add.innerHTML = '<span class="camino-tab-label">Nueva</span>';
         hub.appendChild(add);
     }
@@ -222,7 +222,7 @@
         if (!root) return;
 
         if (b.custom && s.active == null) {
-            root.innerHTML = '<div class="vision-feed-empty">Toca “+” arriba para crear una pestaña nueva.</div>';
+            root.innerHTML = '<div class="vision-feed-empty">Toca “+” arriba para crear un tablero nuevo.</div>';
             return;
         }
 
@@ -243,7 +243,7 @@
         const actions = b.custom ? `
             <div class="metas-actions" style="display:flex; gap:8px; padding:4px 0 0;">
                 <button type="button" class="wt-btn" data-act="rename-meta">Renombrar</button>
-                <button type="button" class="wt-btn wt-btn--danger" data-act="delete-meta" style="padding-left:14px;">Eliminar pestaña</button>
+                <button type="button" class="wt-btn wt-btn--danger" data-act="delete-meta" style="padding-left:14px;">Eliminar tablero</button>
             </div>` : '';
 
         root.innerHTML = actions + `
@@ -469,7 +469,7 @@
        PESTAÑAS PROPIAS (crear / renombrar / eliminar)
        ========================================== */
     async function addTab() {
-        const name = prompt('Nombre de la nueva pestaña:');
+        const name = prompt('Nombre del nuevo tablero');
         if (!name || name.trim() === '') return;
         const { data, error } = await _supabase.from(BOARDS.custom.metasTable)
             .insert([{ [COLS.name]: name.trim() }]).select();
@@ -614,18 +614,17 @@
         load(paneKey);
     };
 
-    // Abrir Metas pide el código de acceso cada vez (requireAuth, auth_lock.js).
+    // El bloqueo general de la aplicación cubre también estos tableros.
     window.openMetasBoard = function () {
-        const open = () => {
-            ensureHub();
-            openHeaderView('view-vision-board', async () => {
-                await load('custom');   // trae las pestañas propias y las dibuja
-                if (isCustomHub(_hub) && !state.custom.metas.some(t => 'c' + t.id === _hub)) _hub = 'vision';
+        ensureHub();
+        openHeaderView('view-vision-board', async () => {
+            if (isCustomHub(_hub)) {
+                await load('custom');
+                if (!state.custom.metas.some(t => 'c' + t.id === _hub)) window.switchMetasTab('vision');
+            } else {
                 window.switchMetasTab(_hub);
-            });
-        };
-        if (document.getElementById('view-manual')?.classList.contains('active')) open();
-        else if (typeof window.requireAuth === 'function') window.requireAuth(open);
-        else open();
+                await load('custom');
+            }
+        });
     };
 })();

@@ -501,7 +501,7 @@ function applyRemovedFixedHabitCategories() {
 async function deleteHabitCategory(subtabId) {
     const cat = HABIT_CATEGORIES[subtabId];
     if (!cat) return;
-    if (await IkiVida.hasSavedHabits(cat.tag)) return alert('Esta categoría tiene hábitos en pausa o en tu manual. Consérvala para proteger su historial.');
+    if (await IkiVida.hasSavedHabits(cat.tag)) return alert('Esta categoría tiene hábitos en pausa o dominados. Consérvala para proteger su historial.');
     if (!confirm(`¿Eliminar la pestaña "${cat.label}" y todos sus hábitos? No se puede deshacer.`)) return;
 
     if (FIXED_HABIT_CATEGORY_IDS.includes(subtabId)) {
@@ -1113,7 +1113,7 @@ const TABLAS_EXPORTABLES = [
     'ideas_logs', 'compras_logs', 'finance_logs',
     'inversiones_logs', 'journal_logs', 'bloques_logs', 'planes_logs','english_classes',
     'vision_metas', 'vision_meta_images', 'odio_metas', 'odio_meta_images',
-    'habit_rule_images', 'home_slides'
+    'habit_rule_images', 'home_slides', 'metas_tabs', 'metas_tab_images'
 ];
 
 
@@ -2299,7 +2299,7 @@ async function addHabitForTag(tag) {
     if (!name || name.trim() === "") return;
     // La categoría vive SOLO en la columna project_tag; el nombre queda limpio (sin #TAG).
     const habitName = name.trim();
-    if (await IkiVida.nameTaken(habitName)) return alert('Ese hábito ya existe. Revisa también En pausa y Manual.');
+    if (await IkiVida.nameTaken(habitName)) return alert('Ese hábito ya existe. Revisa también los hábitos en pausa y dominados.');
     const upperTag = tag.toUpperCase();
     const todayStr = formatDateLocal(new Date());
     const { error } = await _supabase.from('habit_logs').insert([{
@@ -2346,6 +2346,7 @@ function slugifyHabitTag(text) {
 }
 
 async function loadCustomHabitCategories() {
+    return; // Hábitos usa un solo feed, sin categorías.
     const { data, error } = await _supabase
         .from('habit_categories')
         .select('*')
@@ -2507,7 +2508,7 @@ function closeHeaderView(viewId) {
 
     const target = document.getElementById(_headerViewPrev[viewId] || 'view-home');
     if (target) target.classList.add('active');
-    if (target?.id === 'view-tracking' || target?.id === 'view-manual') window.IkiVida?.refresh();
+    if (target?.id === 'view-tracking') window.IkiVida?.refresh();
     if (target?.id === 'view-home') loadEspejoDelAlma();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }

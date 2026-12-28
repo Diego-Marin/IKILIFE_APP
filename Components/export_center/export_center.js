@@ -46,6 +46,7 @@
         { key: 'ingles', label: 'Inglés', icon: '🇬🇧', tables: ['english_classes'] },
         { key: 'inicio', label: 'Inicio (imágenes)', icon: '🖼️', tables: ['home_slides'] },
         { key: 'metas', label: 'Reglas de vida', icon: '🎯', tables: ['vision_metas', 'vision_meta_images'] },
+        { key: 'tableros', label: 'Tableros personales', icon: '▦', tables: ['metas_tabs','metas_tab_images'] },
         { key: 'odios_board', label: 'Cosas a eliminar', icon: '💢', tables: ['odio_metas', 'odio_meta_images'] },
     ];
 
@@ -82,7 +83,7 @@
             <div class="export-center-options" id="export-center-options">
                 ${optionsHTML}
             </div>
-            <button type="button" class="export-center-option" id="iv-backup"><span class="export-center-option-label">Manual, hábitos y aprendizaje</span><span>↕</span></button>
+            <button type="button" class="export-center-option" id="iv-backup"><span class="export-center-option-label">Hábitos y aprendizaje</span><span>↕</span></button>
             <button type="button" class="add-habit-btn export-center-all-btn" id="export-center-all-btn">
                 ⬇️ Descargar TODO en un solo archivo
             </button>

@@ -785,14 +785,6 @@ async function loadEspejoDelAlma() {
     ]);
     if (ticket !== _espejoReq) return;
 
-    const hPctDone = habitosHoy.pct;
-
-
-    // Anillo SVG para "Hábitos de hoy" (r=32 → circunferencia ≈ 201.06).
-    const RADIO = 32;
-    const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
-    const offsetHabitos = CIRCUNFERENCIA - (hPctDone / 100) * CIRCUNFERENCIA;
-
     container.innerHTML = `
             <article class="espejo-emo-card" aria-labelledby="espejo-emo-title">
                 <div class="espejo-emo-head">
@@ -810,29 +802,7 @@ async function loadEspejoDelAlma() {
                 <div class="espejo-emo-body">${espejoEmoBodyHTML(balanceMes)}</div>
             </article>
 
-            <button type="button" id="iv-week" class="espejo-section espejo-section--habitos espejo-section--ring" aria-expanded="false" aria-controls="iv-today">
-                <div class="espejo-habitos-texts">
-                    <div class="espejo-habitos-title">Hábitos en construcción</div>
-                    <div class="espejo-habitos-count">
-                        <span class="espejo-habitos-count-done">${habitosHoy.done}</span>/${habitosHoy.total} de la meta semanal
-                    </div>
-                    <div class="espejo-bar-track espejo-habitos-bar-track">
-                        <div class="espejo-bar-fill espejo-bar-fill--habitos" style="width:${hPctDone}%;"></div>
-                    </div>
-                </div>
-                <div class="espejo-ring-wrap">
-                    <svg class="espejo-ring-svg" viewBox="0 0 72 72">
-                        <circle class="espejo-ring-track" cx="36" cy="36" r="${RADIO}"></circle>
-                        <circle class="espejo-ring-fill" cx="36" cy="36" r="${RADIO}"
-                            stroke-dasharray="${CIRCUNFERENCIA}" stroke-dashoffset="${offsetHabitos}"></circle>
-                    </svg>
-                    <div class="espejo-ring-center">
-                        <span class="espejo-ring-pct">${hPctDone}%</span>
-                    </div>
-                </div>
-                <svg class="iv-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div id="iv-today" class="iv" hidden></div>
+            <section id="iv-week" class="iv iv-hoy" aria-label="Hábitos en construcción"></section>
     `;
     IkiVida.mountToday(habitosHoy);
 }

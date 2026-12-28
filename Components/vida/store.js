@@ -12,12 +12,14 @@
     const valid = x => {
         if (!x || typeof x.id!=='string' || !/^(h|r|l):.+/.test(x.id)) return false;
         if (x.deleted === true) return true;
-        if (['title','image','group','frequency','note','product','link','step','courseId','tag'].some(k=>x[k]!=null && typeof x[k]!=='string')) return false;
+        if (['title','image','group','frequency','note','product','link','step','tag'].some(k=>x[k]!=null && typeof x[k]!=='string')) return false;
         if (x.id.startsWith('h:')) return ['active','paused','manual'].includes(x.state);
         if (!x.title?.trim()) return false;
         return x.id.startsWith('r:') ? x.state==='reference' :
-            ['now','next','done'].includes(x.state) && ['course','skill','idea','book'].includes(x.type) &&
-            Number.isInteger(x.done) && Number.isInteger(x.total) && x.done>=0 && x.total>=x.done && x.total>0;
+            ['now','next','done'].includes(x.state) && ['topic','course','skill','idea','book'].includes(x.type) &&
+            Number.isSafeInteger(x.done) && x.done>=0 &&
+            (x.position==null || Number.isSafeInteger(x.position)) &&
+            (x.finished==null || Number.isSafeInteger(x.finished));
     };
     function local() {
         try { return JSON.parse(localStorage.getItem(key()) || '[]').filter(valid); }
