@@ -125,6 +125,7 @@ async function weekSummary(){
     const raw=await fetchHabitsRawData(week());
     if(!raw)return {pct:0,error:true};
     const list=summarize(raw.allHabitsData).filter(h=>active(h.name));
+    for(const h of list)h.rules=(raw.ruleImages||[]).filter(r=>r.habit_name===h.name);
     const total=list.reduce((n,h)=>n+goal(h.name),0);
     const done=list.reduce((n,h)=>n+Math.min(h.count,goal(h.name)),0);
     return {list,total,done,pct:total?Math.round(100*done/total):0};
