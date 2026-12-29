@@ -183,7 +183,7 @@ body:has(dialog.iv[open]){overflow:hidden}
 .iv .iv-tap,.iv .iv-orb{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
 .iv .iv-hcard{display:flex;align-items:center;gap:8px}
 .iv .iv-tap{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
-.iv .iv-himg{width:68px;height:68px;flex:none;border-radius:12px;overflow:hidden}
+.iv .iv-himg{width:96px;height:96px;flex:none;border-radius:12px;overflow:hidden}
 .iv .iv-himg img,.iv .iv-ring img{width:100%;height:100%;object-fit:cover}
 .iv .iv-hbody{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
 .iv .iv-htitle{font-weight:700}

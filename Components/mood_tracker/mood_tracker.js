@@ -802,7 +802,6 @@ async function loadEspejoDelAlma() {
                 <div class="espejo-emo-body">${espejoEmoBodyHTML(balanceMes)}</div>
             </article>
 
-            <section id="iv-week" class="iv iv-hoy" aria-label="Hábitos en construcción"></section>
     `;
     IkiVida.mountToday(habitosHoy);
 }
