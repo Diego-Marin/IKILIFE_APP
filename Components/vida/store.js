@@ -10,9 +10,10 @@
         document.querySelectorAll('[data-iv-sync]').forEach(n => n.textContent = mode);
     };
     const valid = x => {
-        if (!x || typeof x.id!=='string' || !/^(h|r|l):.+/.test(x.id)) return false;
+        if (!x || typeof x.id!=='string' || !/^(h|r|l|t):.+/.test(x.id)) return false;
         if (x.deleted === true) return true;
         if (['title','image','group','frequency','note','product','link','step','tag'].some(k=>x[k]!=null && typeof x[k]!=='string')) return false;
+        if (x.id.startsWith('t:')) return true; // nombres de tableros de Manual
         if (x.id.startsWith('h:')) return ['active','paused','manual'].includes(x.state);
         if (!x.title?.trim()) return false;
         return x.id.startsWith('r:') ? x.state==='reference' :

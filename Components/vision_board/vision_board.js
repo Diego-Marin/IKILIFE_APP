@@ -594,8 +594,73 @@
     /* ==========================================
        HUB: cambiar de pestaña / abrir Metas
        ========================================== */
+    /* ---------- Tableros fijos: renombrar / eliminar (ocultar) ---------- */
+    const FIXED = ['vision', 'odios'];
+    const pref = k => (window.IkiStore && window.IkiStore.get('t:' + k)) || { id: 't:' + k };
+    const fixedBtn = k => hubEl().querySelector(`[data-metas-tab="${k}"]`);
+
+    function applyFixed() {
+        const hub = hubEl();
+        if (!hub) return;
+        FIXED.forEach(k => {
+            const btn = fixedBtn(k), label = btn.querySelector('.camino-tab-label');
+            label.dataset.original = label.dataset.original || label.textContent;
+            label.textContent = pref(k).title || label.dataset.original;
+            btn.style.display = pref(k).hidden ? 'none' : '';
+        });
+        let tools = document.getElementById('metas-fixed-tools');
+        if (!tools) {
+            tools = document.createElement('div');
+            tools.id = 'metas-fixed-tools';
+            tools.addEventListener('click', e => {
+                const act = e.target.closest('button')?.dataset.fixed;
+                if (act) changeFixed(act);
+            });
+            hub.after(tools);
+        }
+        const button = (act, text) => `<button type="button" class="iv-btn" data-fixed="${act}">${text}</button>`;
+        tools.innerHTML =
+            (FIXED.includes(_hub) && !pref(_hub).hidden ? button('rename', 'Editar nombre') + button('delete', 'Eliminar') : '') +
+            (FIXED.some(k => pref(k).hidden) ? button('restore', 'Restaurar eliminados') : '');
+    }
+
+    function changeFixed(act) {
+        try {
+            if (act === 'restore') {
+                window.IkiStore.save(FIXED.filter(k => pref(k).hidden).map(k => ({ ...pref(k), hidden: false })));
+                return window.switchMetasTab(FIXED.includes(_hub) ? _hub : 'vision');
+            }
+            const label = fixedBtn(_hub).querySelector('.camino-tab-label').textContent;
+            if (act === 'rename') {
+                const name = prompt('Editar nombre:', label);
+                if (!name || !name.trim()) return;
+                window.IkiStore.save([{ ...pref(_hub), title: name.trim() }]);
+                applyFixed();
+            } else if (confirm(`¿Eliminar "${label}"? Podrás restaurarlo con sus imágenes.`)) {
+                window.IkiStore.save([{ ...pref(_hub), hidden: true }]);
+                window.switchMetasTab(_hub);
+            }
+        } catch (e) { alert(e.message); }
+    }
+    window.addEventListener('iki-vida-change', () => {
+        if (!hubEl()) return;
+        if (FIXED.includes(_hub) && pref(_hub).hidden) window.switchMetasTab(_hub);
+        else applyFixed();
+    });
+
     window.switchMetasTab = function (which) {
         ensureHub();
+        // Si el tablero pedido fue eliminado, se abre el primero disponible.
+        if ((FIXED.includes(which) && pref(which).hidden) || which === '') {
+            const first = state.custom.metas[0];
+            which = FIXED.find(k => !pref(k).hidden) || (first ? 'c' + first.id : '');
+        }
+        if (!which) {
+            _hub = '';
+            document.querySelectorAll('#view-vision-board .metas-pane').forEach(p => p.classList.add('hidden'));
+            applyFixed();
+            return;
+        }
         const custom = isCustomHub(which);
         if (!custom && !BOARDS[which]) which = 'vision';
         if (custom) {
@@ -611,6 +676,7 @@
         document.querySelectorAll('#view-vision-board .metas-pane').forEach(p => {
             p.classList.toggle('hidden', p.dataset.pane !== paneKey);
         });
+        applyFixed();
         load(paneKey);
     };
 
@@ -621,9 +687,11 @@
             if (isCustomHub(_hub)) {
                 await load('custom');
                 if (!state.custom.metas.some(t => 'c' + t.id === _hub)) window.switchMetasTab('vision');
+                else applyFixed();
             } else {
-                window.switchMetasTab(_hub);
+                await window.IkiStore?.ready;
                 await load('custom');
+                window.switchMetasTab(_hub);
             }
         });
     };

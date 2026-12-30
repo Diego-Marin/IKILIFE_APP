@@ -346,3 +346,5 @@
         color: #C4685F;
     }
 }
+#metas-fixed-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+#metas-fixed-tools:empty { display: none; }

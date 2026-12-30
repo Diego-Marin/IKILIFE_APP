@@ -82,3 +82,11 @@ header.main-header > .logo-area > .brand-name{align-self:center!important;margin
 
 /* El hueco entre tarjetas ya lo aporta la cuadrícula de Inicio. */
 #iki-dimensions .iki-mood-card:only-child { margin-bottom: 0; }
+
+/* Mismo color del cuadro de Diario en Estado interior y Sentimientos */
+.iki-mood-card[data-tone], #view-home .espejo-emo-card, .espejo-emo-card {
+    background: linear-gradient(145deg, rgba(127,175,157,.13), transparent 65%), var(--bg-header, #19191b) !important;
+    border: 1px solid rgba(139,185,166,.32) !important;
+    box-shadow: 0 5px 24px rgba(0,0,0,.12) !important;
+    border-radius: 22px !important;
+}
