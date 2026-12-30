@@ -1741,7 +1741,7 @@ async function loadHomeUpcomingPlans() {
     });
 
     if (upcoming.length === 0) {
-        container.innerHTML = '<div class="top-habit-empty" style="padding:16px;">Sin próximos planes 🌿</div>';
+        container.innerHTML = '';
         return;
     }
 
@@ -2451,8 +2451,7 @@ async function addCustomHabitCategory() {
 let _ideasPreviousViewId = null;
 
 function openIdeasFromHeader() {
-    if (typeof window.requireAuth === 'function') window.requireAuth(_openIdeasView);
-    else _openIdeasView();
+    _openIdeasView();
 }
 
 function _openIdeasView() {

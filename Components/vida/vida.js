@@ -115,7 +115,8 @@ async function fetchItems(){
     await store.ready;
     const dates=week(),raw=await fetchHabitsRawData(dates);
     if(!raw)throw Error('No se pudieron cargar tus hábitos. Comprueba la conexión.');
-    const list=summarize(raw.allHabitsData,dates);
+    // Los adoptados salen de la lista, pero conservan su historial.
+    const list=summarize(raw.allHabitsData,dates).filter(h=>!meta(h.name).adopted);
     for(const h of list)h.rules=raw.ruleImages.filter(r=>r.habit_name===h.name);
     _habitRulesById=Object.fromEntries(raw.ruleImages.map(r=>[r.id,r]));
     return list;
@@ -140,6 +141,13 @@ function levelBar(points){
 }
 const habitImg=h=>h.rules[0]?`<img src="assets/images/${encodeURIComponent(h.rules[0].image_filename)}" alt="" loading="lazy">`:'';
 const tapAttrs=h=>`data-habit="${esc(h.name)}" data-tag="${esc(h.tag)}" data-base="${h.total}" data-done="${h.days.has(now())}"`;
+// Hábitos: al llegar a HABIT_GOAL se adoptan y se pueden quitar de la lista.
+const HABIT_GOAL=100;
+function habitBar(points){
+    const n=Math.min(points,HABIT_GOAL);
+    return `<span class="iv-hbar" role="progressbar" aria-label="Avance del hábito" aria-valuemin="0" aria-valuemax="${HABIT_GOAL}" aria-valuenow="${n}"><i style="width:${100*n/HABIT_GOAL}%"></i></span>
+        <span class="iv-hmeta"><b>${n}/${HABIT_GOAL}</b></span>`;
+}
 function mountToday(summary){
     const box=$('iv-week');
     if(!box)return;
@@ -179,7 +187,7 @@ document.addEventListener('click',e=>{
     const twice=e.detail===0||(habitTap?.name===name&&t-habitTap.at<=365);
     habitTap=twice?null:{name,at:t};
     if(!twice)return;
-    try{saveHabit(name,{points:(meta(name).points??Number(base))+1})}
+    try{saveHabit(name,{points:Math.min((meta(name).points??Number(base))+1,HABIT_GOAL)})}
     catch(err){return toast(err.message)}
     toast('+1');
     if(done!=='true')logDay(name,tag).catch(()=>toast('El punto se guardó, pero no el historial.'));
@@ -238,10 +246,15 @@ actionMap.removePhoto=id=>{dialog.close();return deleteHabitRule(id)};
 const selectedTag=()=>HABIT_CATEGORIES[document.querySelector('#view-tracking .camino-tab-active')?.dataset.subtab]?.tag;
 const inCategories=()=>mode==='categories'&&$('view-tracking').classList.contains('active');
 function habitCard(h){
-    const img=habitImg(h);
+    const img=habitImg(h),name=esc(titleOf(h.name));
+    if(habitPoints(h)>=HABIT_GOAL)return `<article class="iv-card iv-habit iv-hcard">
+        ${img?`<span class="iv-himg">${img}</span>`:''}<span class="iv-hbody"><span class="iv-htitle">${name}</span>${habitBar(HABIT_GOAL)}
+        <span>✓ Ya es un hábito: se cumplió, lo adopté como parte de mí.</span>
+        ${btn('adopted','Quitar de aquí','iv-accent',h.name)}</span>
+    </article>`;
     return `<article class="iv-card iv-habit iv-hcard">
         <button type="button" class="iv-tap" ${tapAttrs(h)} aria-label="Sumar un punto a ${esc(titleOf(h.name))}">
-        ${img?`<span class="iv-himg">${img}</span>`:''}<span class="iv-hbody"><span class="iv-htitle">${esc(titleOf(h.name))}</span>${levelBar(habitPoints(h))}</span></button>
+        ${img?`<span class="iv-himg">${img}</span>`:''}<span class="iv-hbody"><span class="iv-htitle">${name}</span>${habitBar(habitPoints(h))}</span></button>
         ${mini('manage','dots','Opciones de '+titleOf(h.name),h.name)}
     </article>`;
 }
@@ -251,7 +264,7 @@ function categoryCard(name,list,dates,logs,rules,tag,stats){
     list.insertAdjacentHTML('beforeend',`<li class="iv">${habitCard(h)}</li>`);
 }
 function renderHabits(){
-    $('vida-habits').innerHTML=top('En construcción',add('newHabit','Nuevo hábito'))+(items.length?
+    $('vida-habits').innerHTML=top('Nuevos hábitos',add('newHabit','Nuevo hábito'))+(items.length?
         `<div class="iv-stack">${items.map(habitCard).join('')}</div>`:
         notice('Crea tu primer hábito.',btn('newHabit','Crear hábito','iv-accent')))+status();
 }
@@ -294,6 +307,12 @@ actionMap.newHabit=()=>sheet('Nuevo hábito',field('¿Qué quieres practicar?','
     if(error)throw error;
     refreshActiveHabitsList();toast('Hábito añadido');
 },true);
+actionMap.adopted=n=>{
+    if(!confirm(`¿Quitar "${titleOf(n)}" de la lista? Su historial se conserva.`))return;
+    saveHabit(n,{adopted:true});
+    items=items.filter(h=>h.name!==n);
+    renderHabits();
+};
 actionMap.manage=n=>{
     sheet(titleOf(n),`<div class="iv-tools">
         ${btn('habitImage',icon('photo')+'Imagen','',n)}

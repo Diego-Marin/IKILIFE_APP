@@ -563,6 +563,7 @@ button.brand-name {
 .today-dashboard { background: transparent; border: none; border-radius: 0; margin-bottom: 16px; overflow: visible; }
 .home-upcoming-plans { padding: 0; }
 .home-plans-list { padding: 0; gap: 8px; }
+.today-dashboard:has(#home-upcoming-plans:empty) { display: none; }
 .home-upcoming-plans .top-habit-empty { padding: 12px 0 !important; }
 
 /* Inglés: resumen mínimo */
